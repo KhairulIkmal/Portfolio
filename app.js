@@ -5,6 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { startDesk } from './desk.js';
+import { startLab } from './lab.js';
+import { startWorld } from './world.js';
 
 /* ════════════════════════════════════════════════════════════
    KI-01 — a circuit board that is also a résumé.
@@ -26,8 +29,8 @@ const COL = {
 
 /* Résumé facts pinned to parts during the exploded view. */
 const CALLOUTS = [
-  { id: 'shield', tag: 'U1 · Main processor', text: 'Software Engineer Intern, Lam Soon Edible Oils. 7 internal systems, 4 live.' },
-  { id: 'die',    tag: 'U1 · Core',           text: 'Next.js, TypeScript, Supabase / PostgreSQL, Cloudflare Workers.' },
+  { id: 'shield', tag: 'U1 · Main processor', text: 'Software Engineer Trainee, Lam Soon Edible Oils. 7 systems, 3 departments, 100+ users.' },
+  { id: 'die',    tag: 'U1 · Core',           text: 'Flutter, Next.js, TypeScript, SQL Server, Supabase / PostgreSQL.' },
   { id: 'ant',    tag: 'ANT1 · Range',        text: 'Gold, RISE 2026 · Gold, DINS 2025 · Top 20, PutraHack 2026.' },
   { id: 'led',    tag: 'D1 · Status',         text: 'Interning until Jan 2027. Looking for a junior software engineer role.' },
   { id: 'header', tag: 'J1 · Education',      text: 'B.CS Software Engineering, UTHM, CGPA 3.72. Matriculation CGPA 3.98.' },
@@ -655,6 +658,12 @@ async function start() {
     hero:    { c: [4.0, 9.0, 13.5],  t: [-3.0, -0.2, 0.6],  ry: -0.42, ex: 0,    lb: 0, f: [0.6, 0.6, 0.6, 0.3, 0.6], spin: 0 },
     build:   { c: [10.9, 9.0, 9.1],  t: [0.8, 0.4, -1.5],  ry: 0.12,  ex: 1,    lb: 1, f: [0.3, 0.3, 0.3, 0.3, 0.3], spin: 0 },
     xp:      { c: [-3.8, 5.4, 5.5],  t: [-3.3, 0.0, 0.65], ry: 0,     ex: 0.3,  lb: 0, f: [1.2, 1.2, 1.2, 0.3, 0.3], spin: 0 },
+    // inside U1: the camera dives onto the shield and orbits it, one angle per Lam Soon system
+    u1a:     { c: [-2.9, 3.3, 3.5],  t: [-2.55, 0.25, 0.45], ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
+    u1b:     { c: [-1.2, 3.0, 3.7],  t: [-2.45, 0.25, 0.55], ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
+    u1c:     { c: [-3.6, 2.7, 2.6],  t: [-2.6, 0.25, 0.35],  ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
+    u1d:     { c: [-1.6, 3.9, 2.9],  t: [-2.5, 0.25, 0.4],   ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
+    u1e:     { c: [-2.7, 4.6, 3.3],  t: [-2.55, 0.25, 0.45], ry: 0,   ex: 0.15, lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
     probe:   { c: [2.6, 6.2, 6.2],   t: [3.1, 0.55, 0.0],   ry: 0,     ex: 0,    lb: 0, f: [0.2, 1.8, 0.2, 0.2, 0.2], spin: 0 },
     xtal:    { c: [-5.3, 5.0, 5.6],  t: [-4.8, 0.0, 0.7], ry: 0,     ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 1.8, 0.2], spin: 0 },
     nfc:     { c: [0.2, 4.1, 2.4],   t: [0.5, 0.35, -1.0],  ry: 0,     ex: 0,    lb: 0, f: [1.8, 0.2, 0.2, 0.2, 0.2], spin: 0 },
@@ -667,6 +676,11 @@ async function start() {
     hero:  { c: [1.5, 12.5, 14], t: [0.8, -1.0, -5.6] },
     build: { c: [9, 12, 12],    t: [0.8, 0.9, 0.0] },
     xp:    { c: [-1.7, 7.0, 7.9],  t: [-1.7, 0.0, 1.9] },
+    u1a:   { c: [-1.7, 4.3, 4.4],  t: [-1.7, 0.2, 1.45] },
+    u1b:   { c: [-0.9, 4.1, 4.5],  t: [-1.6, 0.2, 1.5] },
+    u1c:   { c: [-2.5, 4.0, 4.3],  t: [-1.8, 0.2, 1.45] },
+    u1d:   { c: [-1.3, 4.6, 4.2],  t: [-1.7, 0.2, 1.4] },
+    u1e:   { c: [-1.9, 5.0, 4.6],  t: [-1.7, 0.2, 1.5] },
     probe: { c: [5.0, 8.5, 8.3],   t: [5.0, 0.0, 1.8] },
     xtal:  { c: [-3.0, 5.6, 6.6],  t: [-3.0, 0.0, 1.9] },
     nfc:   { c: [1.72, 7.0, 6.5],  t: [1.72, 0.0, 0.55] },
@@ -964,13 +978,14 @@ function onVisible(el, cb, threshold = 0.35) {
 function initCounters() {
   document.querySelectorAll('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
     if (REDUCE) return;
-    el.textContent = '0';
+    el.textContent = '0' + suffix;
     onVisible(el, () => {
       const t0 = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - t0) / 900);
-        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3)))) + suffix;
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -1143,24 +1158,24 @@ const TOOLS = [
   ['Object detection', '', 'cv', 'draft'],
   ['REST APIs', '', 'api', 'lamsoon agro'],
   ['Cloudflare Workers', 'cloudflareworkers/cloudflareworkers-original', 'fn', 'lamsoon dapur'],
-  ['Cloud Functions', 'googlecloud/googlecloud-original', 'fn', 'rotee'],
-  ['PostgreSQL', 'postgresql/postgresql-original', 'db', 'lamsoon dapur'],
-  ['Supabase', 'supabase/supabase-original', 'db', 'lamsoon dapur'],
+  ['Cloud Functions', 'googlecloud/googlecloud-original', 'fn', ''],
+  ['PostgreSQL', 'postgresql/postgresql-original', 'db', 'lamsoon dapur rotee'],
+  ['Supabase', 'supabase/supabase-original', 'db', 'lamsoon dapur rotee'],
   ['MySQL', 'mysql/mysql-original', 'db', 'halfday'],
-  ['SQL Server', 'microsoftsqlserver/microsoftsqlserver-original', 'db', ''],
+  ['SQL Server', 'microsoftsqlserver/microsoftsqlserver-original', 'db', 'lamsoon'],
   ['SSO · RBAC · MFA', '', 'auth', 'lamsoon'],
   ['Row-Level Security', '', 'auth', 'lamsoon'],
   ['Next.js', 'nextjs/nextjs-original', 'web', 'lamsoon dapur draft', 'inv'],
   ['React', 'react/react-original', 'web', 'lamsoon dapur rotee'],
   ['TypeScript', 'typescript/typescript-original', 'web', 'lamsoon dapur'],
   ['JavaScript', 'javascript/javascript-original', 'web', 'halfday'],
-  ['PHP', 'php/php-original', 'web', 'halfday'],
+  ['PHP', 'php/php-original', 'web', 'halfday lamsoon'],
   ['HTML/CSS', 'html5/html5-original', 'web', 'halfday'],
   ['Tailwind CSS', 'tailwindcss/tailwindcss-original', 'web', 'dapur'],
-  ['Firebase', 'firebase/firebase-original', 'rt', 'agro rotee taska'],
+  ['Firebase', 'firebase/firebase-original', 'rt', 'agro taska'],
   ['FCM push', '', 'rt', 'taska'],
-  ['Flutter', 'flutter/flutter-original', 'mobile', 'agro rotee taska'],
-  ['Dart', 'dart/dart-original', 'mobile', 'agro rotee taska'],
+  ['Flutter', 'flutter/flutter-original', 'mobile', 'lamsoon agro rotee taska'],
+  ['Dart', 'dart/dart-original', 'mobile', 'lamsoon agro rotee taska'],
   ['JavaFX', '', '', 'taska'],
   ['Java', 'java/java-original', '', 'taska'],
   ['Vitest', 'vitest/vitest-original', 'test', 'lamsoon dapur'],
@@ -1490,17 +1505,82 @@ function initReel() {
 
 // Case files: a full-screen overlay per project with a photo gallery and the full story.
 // Photos are found automatically: assets/work/<slug>/01.jpg, 02.jpg, … (stops at the first gap).
-// Captions and "what broke" text are optional and live here.
+// Captions are optional and live here.
 // video: a YouTube (unlisted) demo. id is the part after "watch?v=", length is shown on the button,
 // chapters are [time, label] pairs, e.g. ['1:40', 'Dashboard'].
 // A short muted loop for the card is found automatically at assets/work/<slug>/loop.mp4.
-//   'agroezuran': { captions: [], broke: '', video: { id: 'dQw4w9WgXcQ', length: '10:24', chapters: [['0:00', 'Login'], ['1:40', 'Dashboard']] } },
+//   'agroezuran': { captions: [], video: { id: 'dQw4w9WgXcQ', length: '10:24', chapters: [['0:00', 'Login'], ['1:40', 'Dashboard']] } },
 const CASE_NOTES = {
-  'agroezuran':     { captions: [], broke: '' },
-  'dapur-kayu-mak': { captions: [], broke: '' },
-  'rotee':          { captions: [], broke: '' },
-  'taska':          { captions: [], broke: '' },
-  'halfday-cafe':   { captions: [], broke: '' },
+  'agroezuran':     { captions: [] },
+  'dapur-kayu-mak': { captions: [] },
+  'rotee':          { captions: [] },
+  'taska':          { captions: [] },
+  'halfday-cafe':   { captions: [] },
+  'lamsoon-oee':  { screens: { tv: [1], laptop: [2], tablet: [3, 4, 5] }, compare: ['One big spreadsheet', 'Live OEE on the plant TV'], captions: [
+    'Production board on the plant TV: plant and line OEE, top stops and shifts sent, refreshed every minute',
+    'General Manager view: OEE with Availability, Performance and Quality, OEE over time and OEE by plant',
+    'Tablet, product step: pick the product type and pack weight, then the SKU, which sets the line rate',
+    'Tablet, stoppage logging: pick a downtime code, then drag the stop on the shift timeline',
+    'Tablet, output step: good and rejected cartons, with live A, P, Q and OEE before the shift is submitted',
+    'Before: manual OEE tracking, every shift keyed into one large spreadsheet with lookup formulas for A, P, Q and OEE (names blurred)',
+  ] },
+  'lamsoon-wms':  { screens: { laptop: [4, 8] }, compare: ['Handwritten tally on a clipboard', 'Tally on a phone at the pallet'], captions: [
+    'Tally sheet on the phone: enter each pallet, sign, and the count tally sheet is generated',
+    'In use at the pallet, on the warehouse floor',
+    'Before: tally counts written by hand on a clipboard, then carried to the office',
+    'Next: Phase 2, FEFO inventory dashboard (interface mock-up): stock by batch, near-expiry first',
+    'Before: the handwritten count tally sheet, one row per pallet',
+    'Before: the paper stuffing and loading checklist',
+    'Before: handwritten pallet record sheets',
+    'Next: near-expiry list (interface mock-up): batches sorted by expiry date so the oldest stock ships first',
+  ] },
+  'lamsoon-a3':   { screens: { laptop: [1, 2] }, compare: ['Every A3 its own Excel file', 'One guided form, every action tracked'], captions: [
+    'My tasks: every action item from every A3 report in one list, overdue first',
+    'New A3 report: a 7-step guided form, with import from an existing Excel A3',
+    'Before: each A3 built by hand in Excel, so every report looked different (details blurred)',
+    'Before: A3 actions tracked in a separate Excel sheet, chased by hand',
+  ] },
+  'lamsoon-room': { screens: { laptop: [1, 2] }, compare: ['Paper list on the door', 'One calendar for every room'], captions: [
+    'Booking calendar: one shared day, week and month view for every room',
+    'Book a room: only rooms free for the whole slot can be picked',
+    'Before: a paper booking list taped to the training room door',
+    'Before: the training room section of the office whiteboard',
+  ] },
+  'lamsoon-apex': { screens: { laptop: [2] }, compare: ['QR poster to a Google Form', 'Tracked cases, routed to the right team'], captions: [
+    'Raising a ticket on the phone: describe it, pick a category that routes it to the right team, confirm',
+    'Review queue: every case moves from new to reviewing, fixing and done',
+    'Before: a QR poster on the notice board that led to a Google Form',
+    'Before: the Google Form behind the poster, with no owner or status for each answer',
+  ] },
+};
+
+// Case-file overview as a quick read: the old way, what I built, what changed.
+const STORY = {
+  'lamsoon-oee': {
+    pain: ['Every shift typed into one giant spreadsheet', 'Lookup formulas that broke easily', 'The GM filtered row by row to see one plant'],
+    built: ['Flutter tablet app: PIN login, 5 quick steps a shift', 'Pick a downtime code, drag the stop onto a timeline', 'A × P × Q and OEE work out live, before submit', 'Next.js dashboard on SQL Server, plus a TV board that cycles the plants'],
+    result: [['60%', 'faster data entry'], ['6 · 13', 'plants · lines'], ['Live', 'OEE for the GM']],
+  },
+  'lamsoon-wms': {
+    pain: ['Counts written by hand at the pallet', 'Checklists and pallet sheets on paper too', 'Carried to the office, then keyed in again'],
+    built: ['Tally sheet on the phone, works offline', 'Rows create themselves, totals add up', '“Same as above” in one tap, sign on screen', 'Phase 2: barcode stock in and out, FEFO'],
+    result: [['20+', 'pallets a container'], ['Instant', 'office sees it'], ['FEFO', 'oldest stock ships first']],
+  },
+  'lamsoon-a3': {
+    pain: ['Every A3 was its own Excel file', 'Layout depended on who made it; prints came out cropped', 'Actions lived in another sheet, chased by hand'],
+    built: ['7-step guided form with validation', 'Import an existing Excel A3', 'Export to one fixed A3 layout', 'Every action gets an owner, a due date and a status'],
+    result: [['7', 'guided steps'], ['1', 'A3 layout for all'], ['Overdue', 'flagged for the GM']],
+  },
+  'lamsoon-room': {
+    pain: ['Bookings on a whiteboard and a sheet on the door', 'Walk over just to see if a room is free', 'Nothing stopped two bookings clashing'],
+    built: ['One calendar for every room: day, week, month', 'Book in 4 steps; only free rooms can be picked', 'Clashes blocked before they happen', 'Old bookings in by AI-assisted Excel import; moved from Firebase to Supabase'],
+    result: [['4', 'steps to book'], ['Blocked', 'double bookings'], ['1', 'record for admin']],
+  },
+  'lamsoon-apex': {
+    pain: ['A QR poster led to a Google Form', 'Answers piled up in a sheet', 'No owner, no status: staff never heard back'],
+    built: ['One form for complaints, feedback and ideas', 'The category routes each case to the right team', 'HR works it: new → reviewing → fixing → done', 'Staff can follow their own submissions'],
+    result: [['1', 'form for everything'], ['4', 'status stages'], ['Every', 'case tracked']],
+  },
 };
 const MAX_PHOTOS = 12;
 const DRAFT = document.documentElement.classList.contains('draft');
@@ -1511,13 +1591,13 @@ function initCaseFiles() {
   const $ = (id) => document.getElementById(id);
   const ui = {
     no: $('cfNo'), title: $('cfTitle'), award: $('cfAward'), hook: $('cfHook'), overview: $('cfOverview'),
-    broke: $('cfBroke'), brokeText: $('cfBrokeText'), tech: $('cfTech'), part: $('cfPart'), links: $('cfLinks'),
+    tech: $('cfTech'), part: $('cfPart'), links: $('cfLinks'),
     stage: $('cfStage'), img: $('cfImg'), prev: $('cfPrev'), next: $('cfNext'), count: $('cfCount'),
-    cap: $('cfCap'), thumbs: $('cfThumbs'), empty: $('cfEmpty'),
+    cap: $('cfCap'), thumbs: $('cfThumbs'), empty: $('cfEmpty'), tag: $('cfTag'), cmp: $('cfCompare'), laptop: $('cfLaptop'),
     video: $('cfVideo'), demo: $('cfDemo'), demoLen: $('cfDemoLen'), chapters: $('cfChapters'),
   };
   const photoCache = {};
-  let photos = [], idx = 0, current = null, opener = null, openedHere = false;
+  let photos = [], items = [], idx = 0, current = null, opener = null, openedHere = false;
   let vid = null, frame = null, playOnOpen = false;
   const toSec = (t) => String(t).split(':').reduce((a, n) => a * 60 + Number(n), 0);
 
@@ -1583,12 +1663,15 @@ function initCaseFiles() {
     if (photoCache[slug]) return photoCache[slug];
     photoCache[slug] = new Promise((resolve) => {
       const found = [];
-      const tryN = (n) => {
+      // each photo may be .jpg, .webp or .png; stop at the first number with none of them
+      const EXT = ['jpg', 'webp', 'png'];
+      const tryN = (n, e = 0) => {
         if (n > MAX_PHOTOS) return resolve(found);
-        const src = `assets/work/${slug}/${String(n).padStart(2, '0')}.jpg`;
+        if (e >= EXT.length) return resolve(found);
+        const src = `assets/work/${slug}/${String(n).padStart(2, '0')}.${EXT[e]}`;
         const im = new Image();
         im.onload = () => { found.push(src); tryN(n + 1); };
-        im.onerror = () => resolve(found);
+        im.onerror = () => tryN(n, e + 1);
         im.src = src;
       };
       tryN(1);
@@ -1596,26 +1679,54 @@ function initCaseFiles() {
     return photoCache[slug];
   }
 
+  function placeLaptop() {
+    const on = ui.img.dataset.device === 'laptop' && !cf.classList.contains('cf-on-compare') && !cf.classList.contains('cf-on-video') && ui.img.complete && ui.img.naturalWidth;
+    ui.laptop.hidden = !on;
+    if (!on) return;
+    Object.assign(ui.laptop.style, { left: ui.img.offsetLeft + 'px', top: ui.img.offsetTop + 'px', width: ui.img.offsetWidth + 'px', height: ui.img.offsetHeight + 'px' });
+  }
+  ui.img.addEventListener('load', placeLaptop);
+  addEventListener('resize', () => { if (!cf.hidden) placeLaptop(); });
+
   function show(i) {
     if (!photos.length) return;
     const was = idx;
     idx = (i + photos.length) % photos.length;
     const isVid = photos[idx] === 'video';
+    const it = items[idx] || {};
+    const isCmp = it.kind === 'compare';
     cf.classList.toggle('cf-on-video', isVid);
+    cf.classList.toggle('cf-on-compare', isCmp);
+    ui.cmp.hidden = !isCmp;
+    ui.tag.hidden = isVid || !it.tag;
+    ui.tag.textContent = isCmp ? 'Before → After' : it.tag || '';
+    ui.tag.dataset.tag = isCmp ? 'compare' : it.tag || '';
     ui.video.hidden = !isVid;
     if (photos[was] === 'video' && !isVid) yt('pauseVideo');
     const p = idx - (vid ? 1 : 0);
     const caps = (CASE_NOTES[current] || {}).captions || [];
-    if (isVid) {
+    if (isCmp) {
+      ui.cmp.querySelector('.cf-cmp-before img').src = it.before;
+      ui.cmp.querySelector('.cf-cmp-after img').src = it.after;
+      ui.cmp.querySelector('.cf-cmp-after img').dataset.device = it.afterDevice || '';
+      ui.cmp.querySelector('.cf-cmp-before figcaption').textContent = it.lines[0];
+      ui.cmp.querySelector('.cf-cmp-after figcaption').textContent = it.lines[1];
+      ui.cap.textContent = `${it.lines[0]} → ${it.lines[1]}`;
+    } else if (isVid) {
       if (!ui.video.firstChild) facade();
       ui.cap.textContent = `Demo video${vid.length ? ' · ' + vid.length : ''}`;
     } else {
+      const cap = it.cap !== undefined ? it.cap : caps[p];
+      const n = it.n || p + 1;
+      ui.img.dataset.device = it.device || '';
+      ui.laptop.hidden = true;
       ui.img.src = photos[idx];
-      ui.img.alt = caps[p] || `${ui.title.textContent}, photo ${p + 1}`;
-      ui.cap.textContent = `Fig. ${p + 1}${caps[p] ? ' — ' + caps[p] : ''}`;
+      ui.img.alt = cap || `${ui.title.textContent}, photo ${n}`;
+      ui.cap.textContent = `Fig. ${n}${cap ? ' — ' + cap : ''}`;
     }
     ui.count.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
-    [...ui.thumbs.children].forEach((t, k) => t.setAttribute('aria-current', String(k === idx)));
+    ui.thumbs.querySelectorAll('.cf-thumb').forEach((t, k) => t.setAttribute('aria-current', String(k === idx)));
+    placeLaptop();
   }
 
   function fill(slug) {
@@ -1625,20 +1736,28 @@ function initCaseFiles() {
     current = slug;
     const q = (s) => card.querySelector(s);
     const no = (q('.card-no span') || {}).textContent || '';
-    ui.no.textContent = `Case file · ${no.replace('§03 · ', '')}`;
+    ui.no.textContent = `Case file · ${no.replace(/^§0\d · /, '')}`;
     ui.title.textContent = q('h3').textContent;
     ui.award.textContent = (q('.card-award') || {}).textContent || '';
     ui.hook.textContent = (q('.hook') || {}).textContent || '';
-    ui.overview.textContent = (q('.more p') || {}).textContent || '';
+    const st = STORY[slug];
+    ui.overview.classList.toggle('cf-story', !!st);
+    if (st) {
+      const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const list = (a) => '<ul>' + a.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
+      ui.overview.innerHTML =
+        `<section class="st-pain"><p class="mono st-k"><b>01</b> Input · the old way</p>${list(st.pain)}</section>` +
+        `<section class="st-built"><p class="mono st-k"><b>02</b> Process · what I built</p>${list(st.built)}</section>` +
+        `<section class="st-out"><p class="mono st-k"><b>03</b> Output · what changed</p><dl>` +
+        st.result.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd class="mono">${esc(l)}</dd></div>`).join('') + '</dl></section>';
+    } else {
+      ui.overview.textContent = (q('.more p') || {}).textContent || '';
+    }
     ui.tech.innerHTML = [...card.querySelectorAll('.chips li')].map((li) => `<li>${li.textContent}</li>`).join('');
     ui.part.innerHTML = (q('.part') || {}).innerHTML || '';
     ui.links.innerHTML = '';
     card.querySelectorAll('.card-actions a').forEach((a) => ui.links.appendChild(a.cloneNode(true)));
 
-    const broke = (CASE_NOTES[slug] || {}).broke || '';
-    ui.broke.hidden = !broke && !DRAFT;
-    ui.broke.classList.toggle('cf-todo', !broke);
-    ui.brokeText.textContent = broke || 'Author note: write a few lines on one real problem you hit in this project and how you fixed it.';
 
     // demo video
     const v = (CASE_NOTES[slug] || {}).video;
@@ -1647,21 +1766,53 @@ function initCaseFiles() {
     fillDemo();
 
     // gallery
-    photos = []; idx = 0; ui.thumbs.innerHTML = ''; ui.img.removeAttribute('src');
+    photos = []; items = []; idx = 0; ui.thumbs.innerHTML = ''; ui.tag.hidden = true; ui.cmp.hidden = true; cf.classList.remove('cf-on-compare'); ui.img.removeAttribute('src');
     cf.classList.add('cf-loading'); cf.classList.remove('cf-nophotos');
     findPhotos(slug).then((list) => {
       if (current !== slug) return;
-      photos = vid ? ['video', ...list] : list;
+      const note = CASE_NOTES[slug] || {};
+      const caps = note.captions || [];
+      let order = list.map((src, k) => {
+        const c = caps[k] || '';
+        const m = c.match(/^(Before|Next):s*/i);
+        return { kind: 'photo', src, tag: m ? m[1].toLowerCase() : '', cap: m ? c.slice(m[0].length) : c, device: Object.keys(note.screens || {}).find((d) => note.screens[d].includes(k + 1)) || '' };
+      });
+      if (order.some((o) => o.tag === 'before')) {
+        order.forEach((o) => { if (!o.tag) o.tag = 'after'; });
+        const rank = { before: 0, after: 1, next: 2 };
+        order.sort((a, b) => rank[a.tag] - rank[b.tag]);
+        const b4 = order.find((o) => o.tag === 'before'), af = order.find((o) => o.tag === 'after');
+        if (note.compare && b4 && af) order.unshift({ kind: 'compare', src: 'compare', tag: 'compare', before: b4.src, after: af.src, afterDevice: af.device, lines: note.compare });
+      }
+      let n = 0;
+      order.forEach((o) => { if (o.kind === 'photo') o.n = ++n; });
+      items = vid ? [{ kind: 'video' }, ...order] : order;
+      photos = items.map((o) => (o.kind === 'video' ? 'video' : o.src));
       cf.classList.remove('cf-loading');
       cf.classList.toggle('cf-nophotos', !photos.length);
       cf.classList.toggle('cf-single', photos.length === 1);
       ui.empty.textContent = DRAFT && !photos.length ? `No photos yet. Add assets/work/${slug}/01.jpg, 02.jpg, 03.jpg …` : '';
+      let group = null;
+      const GROUP = { compare: 'Side by side', before: 'Before', after: 'After', next: 'Next' };
       photos.forEach((src, k) => {
         const isVid = src === 'video';
+        const it = items[k];
+        if (it.tag && it.tag !== group) {
+          group = it.tag;
+          const g = document.createElement('span');
+          g.className = 'cf-group mono'; g.dataset.tag = group; g.textContent = GROUP[group] || group;
+          ui.thumbs.appendChild(g);
+        }
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'cf-thumb' + (isVid ? ' is-video' : '');
         b.setAttribute('aria-label', isVid ? 'Demo video' : `Photo ${k + (vid ? 0 : 1)}`);
-        b.innerHTML = `<img src="${isVid ? `https://i.ytimg.com/vi/${vid.id}/default.jpg` : src}" alt="" loading="lazy">`;
+        if (it.kind === 'compare') {
+          b.className = 'cf-thumb is-compare';
+          b.setAttribute('aria-label', 'Before and after, side by side');
+          b.innerHTML = `<img src="${it.before}" alt="" loading="lazy"><img src="${it.after}" alt="" loading="lazy">`;
+        } else b.innerHTML = `<img src="${isVid ? `https://i.ytimg.com/vi/${vid.id}/default.jpg` : src}" alt="" loading="lazy">`;
+        if (it.tag && it.tag !== 'compare') b.setAttribute('aria-label', `${GROUP[it.tag]}: photo ${it.n}`);
+        if (it.device) b.dataset.device = it.device;
         b.addEventListener('click', () => show(k));
         ui.thumbs.appendChild(b);
       });
@@ -1759,6 +1910,142 @@ function initLoops() {
   });
 }
 
+// §02 system tour: one 5:42 video ties the Lam Soon card to the five system cards. It sits in the
+// §02 card as a strip with a chapter bar; scrolling into U1 docks it as a mini-player that jumps to
+// the chapter of whichever system card is on screen; it unplugs again when you leave U1.
+const TOUR = [
+  { key: 'apex', state: 'u1e', t: 13,  end: 73,  name: 'APEX Feedback', short: 'APEX' },
+  { key: 'room', state: 'u1d', t: 73,  end: 131, name: 'Room Booking', short: 'Room' },
+  { key: 'a3',   state: 'u1c', t: 131, end: 187, name: 'A3 Problem Solving', short: 'A3' },
+  { key: 'wms',  state: 'u1b', t: 187, end: 251, name: 'Warehouse Tally', short: 'Tally' },
+  { key: 'oee',  state: 'u1a', t: 251, end: 338, name: 'Margarine OEE', short: 'OEE' },
+];
+function initTour() {
+  const fig = document.getElementById('tour');
+  if (!fig) return;
+  const v = document.getElementById('tourVideo');
+  const slot = document.getElementById('tourSlot');
+  const bar = document.getElementById('tourBar');
+  const label = document.getElementById('tourLabel');
+  const muteBtn = document.getElementById('tourMute');
+  const bigBtn = document.getElementById('tourBig');
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+  const dock = document.createElement('div');
+  dock.className = 'tour-dock'; dock.hidden = true;
+  const shade = document.createElement('div');
+  shade.className = 'tour-shade'; shade.hidden = true;
+  document.body.append(shade, dock);
+
+  // chapter bar, widths follow chapter length
+  const segs = TOUR.map((c, i) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--w', String((i === 0 ? c.end : c.end - c.t)));
+    li.innerHTML = `<button type="button"><i></i><span>${String(i + 1).padStart(2, '0')} ${c.short}</span></button>`;
+    li.querySelector('button').setAttribute('aria-label', `${c.name}, starts at ${fmt(c.t)}`);
+    li.querySelector('button').addEventListener('click', () => (mode === 'inline' ? open(c) : seek(c, true)));
+    bar.appendChild(li);
+    return li;
+  });
+  document.querySelectorAll('[data-tour]').forEach((b) => {
+    const c = TOUR.find((x) => x.key === b.dataset.tour);
+    if (!c) return;
+    b.textContent = `▶ Watch this part · ${fmt(c.end - c.t)}`;
+    b.addEventListener('click', () => open(c));
+  });
+
+  let mode = 'inline', zone = null, held = false, back = null;
+  const setMode = (m) => {
+    mode = m;
+    fig.dataset.mode = m;
+    if (m === 'inline') { slot.appendChild(fig); dock.hidden = true; }
+    else { dock.appendChild(fig); dock.hidden = false; }
+    dock.classList.toggle('is-big', m === 'big');
+    shade.hidden = m !== 'big';
+    v.controls = m === 'big';
+    document.documentElement.classList.toggle('tour-big', m === 'big');
+    bigBtn.textContent = m === 'big' ? 'Minimise' : 'Expand';
+    bigBtn.setAttribute('aria-label', m === 'big' ? 'Back to the small player' : 'Watch full size');
+  };
+  const play = () => v.play().catch(() => {});
+  const seek = (c, go) => {
+    if (!(v.currentTime >= c.t - 0.5 && v.currentTime < c.end)) v.currentTime = c.t;
+    if (go) { held = false; play(); }
+  };
+  const setMuted = (m) => {
+    v.muted = m;
+    muteBtn.textContent = m ? 'Sound off' : 'Sound on';
+    muteBtn.setAttribute('aria-pressed', String(!m));
+  };
+  const open = (c) => {
+    // full size with sound only ever opens from a real click or key press
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    back = document.activeElement;
+    setMode('big');
+    if (c) v.currentTime = c.t; else if (v.currentTime < 1) v.currentTime = 0;
+    setMuted(false);
+    play();
+    document.getElementById('tourClose').focus();
+  };
+  const close = () => {
+    if (mode !== 'big') { held = true; v.pause(); setMode('inline'); zone = 'closed'; return; }
+    setMuted(true);
+    if (zone && zone !== 'closed') { setMode('dock'); seek(zone, !REDUCE); } else { v.pause(); setMode('inline'); }
+    if (back) back.focus();
+  };
+
+  document.getElementById('tourPlay').addEventListener('click', () => {
+    if (mode === 'inline') return open(null);
+    if (v.paused) { held = false; play(); } else { held = true; v.pause(); }
+  });
+  document.getElementById('tourBig').addEventListener('click', () => (mode === 'big' ? close() : open(null)));
+  document.getElementById('tourClose').addEventListener('click', close);
+  muteBtn.addEventListener('click', () => setMuted(!v.muted));
+  shade.addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode === 'big') close(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-open-case]')) { held = true; v.pause(); } });
+  v.addEventListener('play', () => fig.classList.add('is-playing'));
+  v.addEventListener('pause', () => fig.classList.remove('is-playing'));
+
+  // progress per chapter + which one is on
+  v.addEventListener('timeupdate', () => {
+    const t = v.currentTime;
+    let on = -1;
+    TOUR.forEach((c, i) => {
+      const a = i === 0 ? 0 : c.t;
+      segs[i].style.setProperty('--p', String(Math.max(0, Math.min(1, (t - a) / (c.end - a)))));
+      if (t >= a && t < c.end) on = i;
+    });
+    segs.forEach((s, i) => s.classList.toggle('on', i === on));
+    label.textContent = on < 0 ? 'System tour · 5:42 · all 5 systems' : `Tour ${String(on + 1).padStart(2, '0')} / 05 · ${mode === 'big' ? TOUR[on].name : TOUR[on].short}`;
+  });
+
+  // which system card is on screen
+  const secs = TOUR.map((c) => document.querySelector(`[data-state="${c.state}"]`)).filter(Boolean);
+  let raf = 0;
+  const check = () => {
+    raf = 0;
+    const mid = innerHeight * 0.5;
+    let hit = null;
+    for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom >= mid) { hit = s.dataset.state; break; } }
+    const c = hit ? TOUR.find((x) => x.state === hit) : null;
+    if (zone === 'closed') { if (!c) zone = null; return; }
+    if (c === zone) return;
+    zone = c;
+    if (mode === 'big') return;
+    if (c) {
+      if (mode !== 'dock') setMode('dock');
+      seek(c, !REDUCE && !held);
+    } else {
+      held = false;
+      v.pause();
+      setMode('inline');
+    }
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+  check();
+}
+
 function initUI() {
   initCounters();
   initTabs();
@@ -1769,9 +2056,24 @@ function initUI() {
   initReel();
   initCaseFiles();
   initLoops();
+  initTour();
 }
 
 initUI();
 pageBits();
 boot();
-start();
+// Three 3D designs to compare: ?scene=pcb (original board), desk, lab (board wired to devices).
+// The switcher in the corner only shows when a ?scene= is in the URL (for reviewing the older designs).
+const SCENES = { pcb: 'A · PCB', desk: 'B · Desk', lab: 'C · Wired board', world: 'D · World' };
+const sceneName = SCENES[new URLSearchParams(location.search).get('scene')] ? new URLSearchParams(location.search).get('scene') : 'desk';
+if (sceneName === 'pcb') start();
+else if (sceneName === 'world') startWorld({ CALLOUTS, REDUCE });
+else if (sceneName === 'desk') startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas, leafCanvas });
+else startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, drawOLED, receiptCanvas, nfcCardCanvas });
+if (new URLSearchParams(location.search).has('scene')) {
+  const sw = document.createElement('nav');
+  sw.className = 'scene-switch mono'; sw.setAttribute('aria-label', '3D design');
+  sw.innerHTML = '<span>3D design</span>' + Object.entries(SCENES).map(([k, label]) =>
+    `<a href="?scene=${k}"${k === sceneName ? ' aria-current="true"' : ''}>${label}</a>`).join('');
+  document.body.appendChild(sw);
+}
