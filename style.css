@@ -69,16 +69,28 @@ main, .bar, .foot { position: relative; z-index: 1; }
 .sticky > .wrap { width: 100%; }
 
 .hero { display: flex; align-items: center; }
-.hero-in { width: 100%; padding-top: 64px; }
+.hero-in { width: 100%; padding-top: 64px; padding-bottom: 72px; }
 .kicker { display: flex; align-items: center; gap: 12px; color: var(--ink-2); margin: 0 0 28px; }
 .role { color: var(--signal); }
 .role::after { content: "▌"; margin-left: 2px; animation: blink 1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .role::after { content: none; } }
-.hero-name { font-size: clamp(72px, 10.5vw, 172px); }
+.hero-name { font-size: clamp(64px, min(10.5vw, 15vh), 172px); }
 .hero-line { font-family: var(--f-disp); font-stretch: 85%; font-weight: 600; font-size: clamp(24px, 2.6vw, 38px); line-height: 1.1; max-width: 18ch; margin: 28px 0 0; }
 .hero-sub { color: var(--ink-2); max-width: 40ch; margin: 18px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
 .cue { position: absolute; left: var(--gutter); bottom: 28px; display: flex; align-items: center; gap: 12px; color: var(--ink-2); margin: 0; }
+/* short screens (laptops with browser chrome): tighten the hero so it fits between the bar and the cue */
+@media (min-width: 861px) and (max-height: 860px) {
+  .kicker { margin-bottom: 16px; }
+  .hero-line { margin-top: 16px; }
+  .hero-sub { margin-top: 12px; }
+  .actions { margin-top: 22px; }
+  .cue { bottom: 18px; }
+}
+@media (min-width: 861px) and (max-height: 680px) {
+  .hero-in { padding-top: 80px; padding-bottom: 20px; }
+  .cue { display: none; }
+}
 .cue::before { content: ""; width: 40px; height: 1px; background: var(--ink-3); }
 
 .build { height: 260vh; }
