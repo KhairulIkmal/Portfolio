@@ -794,9 +794,10 @@ img[data-device="tv"] {
   .sticky .card-head .plate { height: 50px; padding: 4px; }
   .sticky .card-head h3 { font-size: 40px; }
   .sticky .card-role { margin-top: 6px !important; }
+  .sticky .stats dd { font-size: 32px; }
 }
 @media (min-width: 861px) and (max-height: 640px) {
-  .sticky .card-fig { display: none; }
+  .sticky .card-fig { aspect-ratio: 16 / 3; margin-top: 8px; }
   .sticky .card-head { margin-top: 6px; }
   .sticky .card-head .plate { height: 42px; }
   .sticky .card-head h3 { font-size: 34px; }
