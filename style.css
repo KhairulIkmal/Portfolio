@@ -682,6 +682,13 @@ main, .bar, .foot { position: relative; z-index: 1; }
 .cf-story .st-out { border-left-color: transparent; padding-bottom: 0; }
 .cf-story .st-out::before { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 12px var(--signal); }
 .st-k { margin: 0 0 8px; font-size: 11px; color: var(--ink-3); }
+.cf-story .st-phase { border-left-color: rgba(255, 90, 31, .45); }
+.cf-story .st-phase::before { border-color: var(--signal); }
+.st-phase .st-k { color: var(--ink); }
+.st-status { margin-left: 6px; padding: 1px 6px; border: 1px solid var(--line); color: var(--ink-3); font-size: 10px; }
+.st-live .st-status { border-color: var(--signal); color: var(--signal); }
+.st-sub { margin: 10px 0 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.st-built .st-sub { color: var(--signal); }
 .st-k b { color: var(--ink-2); font-weight: 500; margin-right: 6px; }
 .st-built .st-k { color: var(--signal); }
 .cf-story ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

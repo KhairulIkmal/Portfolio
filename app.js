@@ -1513,7 +1513,13 @@ function initReel() {
 const CASE_NOTES = {
   'agroezuran':     { captions: [] },
   'dapur-kayu-mak': { captions: [] },
-  'rotee':          { captions: [] },
+  'rotee':          { captions: [
+    'Landing page: the admin view with batches ranked by expiry, the order queue and the customer storefront',
+    'The six modules: FEFO inventory, order management, customer ordering, promotions and clearance, staff operations, sustainability reporting',
+    'One platform, three apps: customer app, staff app and admin dashboard share one core engine in real time',
+    'FEFO engine: batches ranked by expiry, with clearance pricing switched on before a batch expires',
+    'Sustainability module: rescue rate, FEFO compliance and zero-waste days, with a monthly CSR report to export',
+  ] },
   'taska':          { captions: [] },
   'halfday-cafe':   { captions: [] },
   'lamsoon-oee':  { screens: { tv: [1], laptop: [2], tablet: [3, 4, 5] }, compare: ['One big spreadsheet', 'Live OEE on the plant TV'], captions: [
@@ -1562,8 +1568,14 @@ const STORY = {
     result: [['60%', 'faster data entry'], ['6 · 13', 'plants · lines'], ['Live', 'OEE for the GM']],
   },
   'lamsoon-wms': {
-    pain: ['Counts written by hand at the pallet', 'Checklists and pallet sheets on paper too', 'Carried to the office, then keyed in again'],
-    built: ['Tally sheet on the phone, works offline', 'Rows create themselves, totals add up', '“Same as above” in one tap, sign on screen', 'Phase 2: barcode stock in and out, FEFO'],
+    phases: [
+      { name: 'Phase 1', status: 'Live', title: 'Digital tally sheet',
+        problem: ['Container counts written by hand on a clipboard at the pallet', 'Loading checklists and pallet record sheets were on paper too', 'Sheets carried to the office and keyed in again, so mistakes crept in'],
+        solution: ['Tally sheet on a phone that works offline at the pallet', 'Rows create themselves and totals add up automatically', '“Same as above” in one tap; the checker signs on screen', 'The office sees each tally the moment it syncs'] },
+      { name: 'Phase 2', status: 'In development', title: 'FEFO inventory',
+        problem: ['Stock went out by arrival date, not by shelf life', 'No live balance of what is on the shelf, batch by batch', 'Near-expiry stock was found too late, by walking the racks'],
+        solution: ['Reuses the Phase 1 loading data: item, quantity, batch, production and expiry dates', 'Barcode stock in and stock out', 'Real-time balance for every batch', 'Near-expiry list, so the oldest stock ships first (FEFO)'] },
+    ],
     result: [['20+', 'pallets a container'], ['Instant', 'office sees it'], ['FEFO', 'oldest stock ships first']],
   },
   'lamsoon-a3': {
@@ -1745,7 +1757,14 @@ function initCaseFiles() {
     if (st) {
       const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
       const list = (a) => '<ul>' + a.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
-      ui.overview.innerHTML =
+      const out = (n) => `<section class="st-out"><p class="mono st-k"><b>0${n}</b> Output · what changed</p><dl>` +
+        st.result.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd class="mono">${esc(l)}</dd></div>`).join('') + '</dl></section>';
+      // Projects built in phases: each phase gets its own problem and solution.
+      if (st.phases) ui.overview.innerHTML = st.phases.map((p, i) =>
+        `<section class="st-phase${p.status === 'Live' ? ' st-live' : ''}"><p class="mono st-k"><b>0${i + 1}</b> ${esc(p.name)} · ${esc(p.title)} <span class="st-status">${esc(p.status)}</span></p>` +
+        `<div class="st-pain"><p class="mono st-sub">Problem</p>${list(p.problem)}</div>` +
+        `<div class="st-built"><p class="mono st-sub">Solution</p>${list(p.solution)}</div></section>`).join('') + out(st.phases.length + 1);
+      else ui.overview.innerHTML =
         `<section class="st-pain"><p class="mono st-k"><b>01</b> Input · the old way</p>${list(st.pain)}</section>` +
         `<section class="st-built"><p class="mono st-k"><b>02</b> Process · what I built</p>${list(st.built)}</section>` +
         `<section class="st-out"><p class="mono st-k"><b>03</b> Output · what changed</p><dl>` +
@@ -1917,7 +1936,7 @@ const TOUR = [
   { key: 'apex', state: 'u1e', t: 13,  end: 73,  name: 'APEX Feedback', short: 'APEX' },
   { key: 'room', state: 'u1d', t: 73,  end: 131, name: 'Room Booking', short: 'Room' },
   { key: 'a3',   state: 'u1c', t: 131, end: 187, name: 'A3 Problem Solving', short: 'A3' },
-  { key: 'wms',  state: 'u1b', t: 187, end: 251, name: 'Warehouse Tally', short: 'Tally' },
+  { key: 'wms',  state: 'u1b', t: 187, end: 251, name: 'Warehouse Management System', short: 'WMS' },
   { key: 'oee',  state: 'u1a', t: 251, end: 338, name: 'Margarine OEE', short: 'OEE' },
 ];
 function initTour() {
