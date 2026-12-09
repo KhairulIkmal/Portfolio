@@ -570,16 +570,16 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 16), M.aluDark); hinge.rotation.z = Math.PI / 2; hinge.position.set(0, 0.12, -1.22); laptop.add(hinge);
   anchor('die', laptop, 1.2, 0.14, -0.3);
   const lid = new THREE.Group(); lid.position.set(0, 0.12, -1.25); laptop.add(lid);
-  const lidBody = slab(3.9, 2.28, 0.045, 0.15, M.spaceGrey, 0.012); lidBody.position.y = 1.14; lid.add(lidBody);
-  const bezel = new THREE.Mesh(roundedPlane(3.86, 2.24, 0.13), M.glass); bezel.position.set(0, 1.14, 0.0235); lid.add(bezel);
+  const lidBody = slab(3.9, 2.5, 0.045, 0.15, M.spaceGrey, 0.012); lidBody.position.y = 1.25; lid.add(lidBody);
+  const bezel = new THREE.Mesh(roundedPlane(3.86, 2.46, 0.13), M.glass); bezel.position.set(0, 1.25, 0.0235); lid.add(bezel);
   // panel = macOS menu bar strip (top 0.08) + the page below it; the notch sits in the menu bar,
   // so it never covers the screenshot
-  const lapScreen = makeScreen('laptop', 3.74, 2.02, 0, 0.02); lapScreen.position.set(0, 1.12, 0.025); lid.add(lapScreen);
+  const lapScreen = makeScreen('laptop', 3.74, 2.24, 0, 0.02); lapScreen.position.set(0, 1.23, 0.025); lid.add(lapScreen);
   const menuMat = new THREE.MeshBasicMaterial({ map: canvasTex(menuBarCanvas()), toneMapped: false });
-  const menuBar = new THREE.Mesh(roundedPlane(3.74, 0.08, 0.06, 0), menuMat); menuBar.position.set(0, 2.17, 0.025); lid.add(menuBar);
+  const menuBar = new THREE.Mesh(roundedPlane(3.74, 0.08, 0.06, 0), menuMat); menuBar.position.set(0, 2.39, 0.025); lid.add(menuBar);
   const notch = new THREE.Mesh(roundedPlane(0.34, 0.082, 0, 0.03), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  notch.position.set(0, 2.169, 0.0262); lid.add(notch);
-  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), M.lens); cam.position.set(0, 2.18, 0.0268); lid.add(cam);
+  notch.position.set(0, 2.389, 0.0262); lid.add(notch);
+  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), M.lens); cam.position.set(0, 2.40, 0.0268); lid.add(cam);
   anchor('shield', lid, -1.4, 2.0, 0.05);
   shadowy(laptop);
 
