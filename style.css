@@ -563,7 +563,7 @@ main, .bar, .foot { position: relative; z-index: 1; }
 }
 
 /* Lam Soon screenshots: crop from the top so headers stay visible */
-.card-fig img[src*="/lamsoon-"] { object-position: 50% 0; }
+.card-fig img[src*="/lamsoon-"], .card-fig img[src*="/halfday-"] { object-position: 50% 0; }
 /* the empty video box must not cover the photo when there is no demo video */
 .cf-video[hidden] { display: none; }
 

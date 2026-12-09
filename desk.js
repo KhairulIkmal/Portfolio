@@ -1179,9 +1179,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   cnv('agro-dash', appCanvas(1600, 900, { app: 'AgroEzuran', sub: 'FARM DASHBOARD · 3 NODES', accent: '#2f7d3a', listTitle: 'Alerts',
     stats: [['Soil avg', '41.8%'], ['Rain chance', '72%', 1], ['Water saved', '34%'], ['Leaf health', '2 alerts', 1]],
     rows: [['Bed 3 · blight detected by ESP32-CAM', '94% · 08:12', 1], ['Irrigation held: rain expected', '72%'], ['Node 02 battery', '81%']] }));
-  cnv('dapur-phone', appCanvas(600, 1300, { app: 'Dapur Kayu Mak', sub: 'ORDER #1042', accent: '#7a4a2a', listTitle: 'Your order',
-    stats: [['Total', 'RM 38'], ['Pay', 'PAID', 1]],
-    rows: [['Nasi lemak ayam ×2', 'RM 22'], ['Kuih lapis ×6', 'RM 9'], ['Teh tarik ×2', 'RM 7'], ['DuitNow QR', 'PAID', 1], ['Pickup 12:30', 'READY']] }));
+  img('dapur-phone', W + 'dapur-kayu-mak/screen.png'); // home screen from the Dapur Kayu Mak UI prototype (mobile, 390)
   cnv('dapur-admin', appCanvas(1600, 1000, { app: 'Dapur Kayu Mak', sub: 'KITCHEN ORDERS', accent: '#7a4a2a', listTitle: 'Incoming',
     stats: [['Orders today', '42'], ['Paid by QR', '100%', 1], ['Revenue', 'RM 1.2k']],
     rows: [['#1042 · Nasi lemak ×2, kuih ×6', 'PAID', 1], ['#1041 · Mee goreng ×3', 'COOKING'], ['#1040 · Teh tarik ×4', 'DONE']] }));
