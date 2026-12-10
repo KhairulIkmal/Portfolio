@@ -913,3 +913,21 @@ img[data-device="tv"] {
   .jr-photos--3 .jr-ph:first-child { grid-row: auto; grid-column: 1 / 3; aspect-ratio: 16 / 10; }
 }
 .jr-actions .btn { max-width: 100%; white-space: normal; text-align: left; }
+
+/* journey photo layouts that keep each photo's own shape */
+.jr-photos--dins { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); aspect-ratio: 3 / 2; max-width: 680px; }
+.jr-photos--dins .jr-ph:first-child { grid-row: 1 / 3; }
+.jr-photos--dins .jr-ph:first-child img { object-position: 50% 45%; }
+.jr-photos--row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 780px; }
+.jr-photos--row3 .jr-ph { aspect-ratio: 3 / 4; }
+.jr-photos--1.jr-43 .jr-ph { aspect-ratio: 4 / 3; }
+@media (max-width: 860px) {
+  .jr-photos--dins { aspect-ratio: auto; }
+  .jr-photos--dins .jr-ph { aspect-ratio: 3 / 2; }
+  .jr-photos--dins .jr-ph:first-child { grid-row: auto; grid-column: 1 / 3; aspect-ratio: 4 / 5; }
+  .jr-photos--row3 { gap: 6px; }
+}
+@media (max-width: 860px) {
+  .jr-photos--dins { grid-template-rows: auto auto; height: auto; }
+  .jr-photos--dins .jr-ph:not(:first-child) figcaption, .jr-photos--row3 figcaption { display: none; }
+}
