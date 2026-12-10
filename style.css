@@ -956,3 +956,11 @@ img[data-device="tv"] {
   .ov-tiles span { display: none; }
   .ov-tiles img { aspect-ratio: 16 / 7; }
 }
+
+/* three stats in a row (Lam Soon card) */
+.stats.stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) {
+  .stats.stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats.stats-3 > div:nth-child(3) { border-left: 1px solid var(--line); padding-left: 12px; }
+  .stats.stats-3 > div:nth-child(n+3) { border-top: 0; }
+}
