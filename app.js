@@ -27,15 +27,15 @@ const COL = {
   signal: 0xff5a1f,
 };
 
-/* Résumé facts pinned to parts during the exploded view. */
+/* Résumé facts pinned to the desk (dtag) or, in the old PCB scenes, to board parts (tag). */
 const CALLOUTS = [
-  { id: 'shield', tag: 'U1 · Main processor', text: 'Software Engineer Trainee, Lam Soon Edible Oils. 7 systems, 3 departments, 100+ users.' },
-  { id: 'die',    tag: 'U1 · Core',           text: 'Flutter, Next.js, TypeScript, SQL Server, Supabase / PostgreSQL.' },
-  { id: 'ant',    tag: 'ANT1 · Range',        text: 'Gold, RISE 2026 · Gold, DINS 2025 · Top 20, PutraHack 2026.' },
-  { id: 'led',    tag: 'D1 · Status',         text: 'Interning until Jan 2027. Looking for a junior software engineer role.' },
-  { id: 'header', tag: 'J1 · Education',      text: 'B.CS Software Engineering, UTHM, CGPA 3.72. Matriculation CGPA 3.98.' },
-  { id: 'sw',     tag: 'SW1 · Input',         text: 'Facilitator + treasurer, TechUp IoT workshop. 30+ participants.' },
-  { id: 'usb',    tag: 'USB1 · Port',         text: 'ikmal03411@gmail.com · willing to relocate' },
+  { id: 'shield', dtag: 'LAPTOP · Work', tag: 'U1 · Main processor', text: 'Software Engineer Trainee, Lam Soon Edible Oils. 7 systems, 3 departments, 100+ users.' },
+  { id: 'die',    dtag: 'LAPTOP · Stack', tag: 'U1 · Core',           text: 'Flutter, Next.js, TypeScript, SQL Server, Supabase / PostgreSQL.' },
+  { id: 'ant',    dtag: 'TROPHY · Awards', tag: 'ANT1 · Range',        text: 'Gold, RISE 2026 · Gold, DINS 2025 · Top 20, PutraHack 2026.' },
+  { id: 'led',    dtag: 'LAMP · Status', tag: 'D1 · Status',         text: 'Interning until Jan 2027. Looking for a junior software engineer role.' },
+  { id: 'header', dtag: 'BOOKS · Education', tag: 'J1 · Education',      text: 'B.CS Software Engineering, UTHM, CGPA 3.72. Matriculation CGPA 3.98.' },
+  { id: 'sw',     dtag: 'ESP32 · Workshop', tag: 'SW1 · Input',         text: 'Facilitator + treasurer, TechUp IoT workshop. 30+ participants.' },
+  { id: 'usb',    dtag: 'PHONE · Contact', tag: 'USB1 · Port',         text: 'ikmal03411@gmail.com · willing to relocate' },
 ];
 
 /* ── small helpers ─────────────────────────────────────────── */
@@ -109,7 +109,8 @@ function pageBits() {
 
   // List version of the callouts for phones / no-WebGL.
   const list = document.getElementById('buildList');
-  list.innerHTML = CALLOUTS.map((c) => `<li><span class="mono">${c.tag}</span>${c.text}</li>`).join('');
+  const desk = !['pcb', 'lab', 'world'].includes(new URLSearchParams(location.search).get('scene'));
+  list.innerHTML = CALLOUTS.map((c) => `<li><span class="mono">${desk ? c.dtag : c.tag}</span>${c.text}</li>`).join('');
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1536,7 +1537,20 @@ const CASE_NOTES = {
     'FEFO engine: batches ranked by expiry, with clearance pricing switched on before a batch expires',
     'Sustainability module: rescue rate, FEFO compliance and zero-waste days, with a monthly CSR report to export',
   ] },
-  'taska':          { captions: [] },
+  'taska':          { captions: [
+    'NFC check-in: the card is tapped on the reader and its LCD confirms the child, next to the JavaFX admin desktop',
+    'The JavaFX admin desktop; the system also has a teacher app and a parent app',
+    'Check-in: the child’s registered NFC card tapped on the reader, which reads the card ID',
+    'The reader confirms on its LCD: “Checked In, Test Child”',
+    'Admin dashboard: the child’s name appears in the Check-ins box straight away',
+    'Check-out: the teacher app scans the parent’s QR code and verifies the parent before the child goes home',
+    'Attendance, with a manual fallback: admin can check in, check out, mark absent or edit a record if NFC or QR fails',
+    'Child registration, page 1: name, date of birth, MyKid number, siblings and home address',
+    'Billing ledger: each family’s summary, invoices and receipts',
+    'Parent app: live attendance status (in by NFC tap, out by parent QR) and invoice payment through Stripe in test mode',
+    'Salary and overtime: monthly payroll for teachers from base salary and overtime',
+    'Monthly attendance report for each child, exported as a PDF',
+  ] },
   'halfday-cafe':   { captions: [] },
   'lamsoon-oee':  { screens: { tv: [1], laptop: [2], tablet: [3, 4, 5] }, compare: ['One big spreadsheet', 'Live OEE on the plant TV'], captions: [
     'Production board on the plant TV: plant and line OEE, top stops and shifts sent, refreshed every minute',
