@@ -1511,7 +1511,13 @@ function initReel() {
 // A short muted loop for the card is found automatically at assets/work/<slug>/loop.mp4.
 //   'agroezuran': { captions: [], video: { id: 'dQw4w9WgXcQ', length: '10:24', chapters: [['0:00', 'Login'], ['1:40', 'Dashboard']] } },
 const CASE_NOTES = {
-  'agroezuran':     { captions: [] },
+  'agroezuran':     { captions: [
+    'The sensor node and the app: ESP32 board with an OLED status screen, and the home, irrigation, crop advisor and disease detection screens',
+    'Demo day: visitors try the app on the working prototype farm',
+    'Sensor node: the ESP32 board in the farm house, with the OLED showing live sensor status',
+    'Home and irrigation control: crop health and sensor readings, the pump switched on by hand, and auto mode with crop-specific soil moisture thresholds',
+    'AI and camera: the crop advisor answers with live sensor and weather data, disease detection names the problem with a confidence score, and the farm camera keeps a snapshot history',
+  ] },
   'dapur-kayu-mak': { captions: [] },
   'rotee':          { captions: [
     'Landing page: the admin view with batches ranked by expiry, the order queue and the customer storefront',
