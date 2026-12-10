@@ -1647,6 +1647,31 @@ const STORY = {
     built: ['One form for complaints, feedback and ideas', 'The category routes each case to the right team', 'HR works it: new → reviewing → fixing → done', 'Staff can follow their own submissions'],
     result: [['1', 'form for everything'], ['4', 'status stages'], ['Every', 'case tracked']],
   },
+  'agroezuran': {
+    pain: ['You had to be at the farm to check the soil or switch a pump', 'Watering by routine, not by soil moisture or the weather', 'Plant disease spotted late, by eye'],
+    built: ['ESP32 sensors and a live camera, watched from a Flutter app', 'Pumps switched remotely, or automatically on crop-specific moisture thresholds and the forecast', 'ESP32-CAM with MobileNetV2 on TensorFlow Lite names 10+ plant diseases', 'A farming chatbot for early diagnosis and guidance'],
+    result: [['20–50%', 'less water waste (est.)'], ['10+', 'plant diseases detected'], ['80%+', 'detection accuracy']],
+  },
+  'dapur-kayu-mak': {
+    pain: ['Orders taken one chat at a time on WhatsApp', 'Each payment checked by hand against its order', 'Stock, raw materials and recipe costs tracked outside any system'],
+    built: ['A store in Bahasa Melayu: catalogue, cart and checkout', 'DuitNow QR payment with live status; order tracking with a one-time code', 'Back office for orders, payment reconciliation, inventory and raw materials', 'Recipe costing and production, with an audit log on every change'],
+    result: [['DuitNow QR', 'checkout'], ['Recipe', 'to production costing'], ['Audit log', 'on every change']],
+  },
+  'rotee': {
+    pain: ['Older batches expired on the shelf', 'Surplus near-expiry bakes thrown away', 'Owners, workers and customers on scattered tools'],
+    built: ['FEFO inventory with batch tracking and expiry alerts', 'Clearance pricing before a batch expires, and surplus donation', 'Customer app, staff app and admin dashboard on one real-time core', 'An AI assistant that suggests actions for operational issues'],
+    result: [['Up to 40%', 'less food waste (projected)'], ['3', 'apps, one core'], ['Gold', 'RISE 2026']],
+  },
+  'taska': {
+    pain: ['Attendance taken by hand', 'Parents had no instant word that their child had arrived', 'Fees and reports worked out manually'],
+    built: ['ESP32 NFC reader: one tap checks a child in', 'At check-out the teacher app scans and verifies the parent’s QR', 'Records go straight to Firebase; parents notified through Cloud Messaging', 'JavaFX admin desktop for attendance, billing, payroll and PDF reports'],
+    result: [['1 tap', 'NFC check-in'], ['Instant', 'parent notification'], ['Gold', 'DINS 2025 + Best Presenter']],
+  },
+  'halfday-cafe': {
+    pain: ['Orders written down and walked to the kitchen', 'No clear queue when the café got busy', 'Sales added up by hand'],
+    built: ['Customers order from the table', 'The kitchen works from a live order queue', 'Separate secure logins for customers, staff and admin', 'The owner manages the menu and reviews sales analytics'],
+    result: [['3', 'roles, one system'], ['Live', 'kitchen queue'], ['Sales', 'analytics for the owner']],
+  },
 };
 const MAX_PHOTOS = 12;
 const DRAFT = document.documentElement.classList.contains('draft');
