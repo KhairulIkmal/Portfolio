@@ -1518,7 +1518,17 @@ const CASE_NOTES = {
     'Home and irrigation control: crop health and sensor readings, the pump switched on by hand, and auto mode with crop-specific soil moisture thresholds',
     'AI and camera: the crop advisor answers with live sensor and weather data, disease detection names the problem with a confidence score, and the farm camera keeps a snapshot history',
   ] },
-  'dapur-kayu-mak': { captions: [] },
+  'dapur-kayu-mak': { screens: { laptop: [2, 3, 4, 5, 6, 7, 8, 9] }, captions: [
+    'UI prototype, with sample data: the store on desktop and mobile, and the DuitNow QR payment page',
+    'Home page: made fresh every week, product categories, and a WhatsApp button on every page',
+    'Catalogue: category chips, filters and sorting, with best-seller and discount tags and live stock status',
+    'Product page: pack size and quantity, add to cart or buy now, or ask on WhatsApp',
+    'Checkout: customer details checked as you type, delivery choice and the order summary',
+    'DuitNow QR payment: the exact amount, a QR with a countdown and live payment status',
+    'Order tracking: no account needed, just the order number and phone number, confirmed with a one-time code',
+    'Custom orders: a request form for kenduri and event packs, with quantity, date and budget',
+    'Back office dashboard: sales and gross profit, orders waiting to be prepared, payment exceptions, low stock and raw materials, and a 14-day sales trend',
+  ] },
   'rotee':          { captions: [
     'Landing page: the admin view with batches ranked by expiry, the order queue and the customer storefront',
     'The six modules: FEFO inventory, order management, customer ordering, promotions and clearance, staff operations, sustainability reporting',
