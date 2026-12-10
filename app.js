@@ -32,7 +32,7 @@ const CALLOUTS = [
   { id: 'shield', dtag: 'LAPTOP · Work', tag: 'U1 · Main processor', text: 'Software Engineer Trainee, Lam Soon Edible Oils. Systems for 3 departments, 100+ users.' },
   { id: 'die',    dtag: 'LAPTOP · Stack', tag: 'U1 · Core',           text: 'Flutter, Next.js, TypeScript, SQL Server, Supabase / PostgreSQL.' },
   { id: 'ant',    dtag: 'TROPHY · Awards', tag: 'ANT1 · Range',        text: 'Gold, RISE 2026 · Gold, DINS 2025 · Top 20, PutraHack 2026.' },
-  { id: 'led',    dtag: 'LAMP · Status', tag: 'D1 · Status',         text: 'Interning until Jan 2027. Looking for a junior software engineer role.' },
+  { id: 'led',    dtag: 'LAMP · Status', tag: 'D1 · Status',         text: 'Interning until Jan 2027. Looking for a role in software, from mobile and full-stack to IoT and AI.' },
   { id: 'header', dtag: 'BOOKS · Education', tag: 'J1 · Education',      text: 'B.CS Software Engineering, UTHM, CGPA 3.72. Matriculation CGPA 3.98.' },
   { id: 'sw',     dtag: 'ESP32 · Workshop', tag: 'SW1 · Input',         text: 'Facilitator + treasurer, TechUp IoT workshop. 30+ participants.' },
   { id: 'usb',    dtag: 'PHONE · Contact', tag: 'USB1 · Port',         text: 'ikmal03411@gmail.com · willing to relocate' },
