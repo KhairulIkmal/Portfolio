@@ -236,25 +236,46 @@
       </div></div>
     </section>
 
-    <!-- §03 ON MY OWN: a break between the internship and my own projects -->
-    <section class="sec chapter own" id="work" data-state="probe">
+    <!-- §03 OWN PROJECTS: an overview, like the Lam Soon one, before each project -->
+    <section class="sec work xp own" id="work" data-state="probe">
       <div class="sticky"><div class="wrap">
-        <div class="chapter-in">
-          <p class="mono sec-k"><b>§03</b>Outside work</p>
-          <h2 class="disp">That was the day job. These are mine.</h2>
-          <p class="chapter-sub">Five projects I built for university, competitions and my family’s business, most of them with real hardware on the bench.</p>
-          <ol class="chapter-list mono">
-            <li><b>01</b>AgroEzuran<span>Final Year Project · PutraHack Top 20</span></li>
-            <li><b>02</b>Dapur Kayu Mak<span>Family business</span></li>
-            <li><b>03</b>ROTEE<span>Gold · RISE 2026</span></li>
-            <li><b>04</b>Taska Attendance<span>Gold + Best Presenter · DINS 2025</span></li>
-            <li><b>05</b>Halfday Cafe<span>Point of sale</span></li>
+        <article class="card card-wide">
+          <p class="mono card-no"><span><b class="sig">§03</b> · Overview</span><span>2024 – 2026</span></p>
+          <div class="card-head"><h3 class="disp">Outside work</h3></div>
+          <p class="card-role">University, competitions and my family’s business</p>
+          <p class="hook">Five systems I designed and built myself, from an ESP32 on the bench to an online store with DuitNow QR checkout. Three went to competitions: two Gold Awards and a Top 20 finish.</p>
+          <dl class="stats">
+            <div><dt class="mono">Projects</dt><dd data-count="5">5</dd></div>
+            <div><dt class="mono">Gold Awards</dt><dd data-count="2">2</dd></div>
+            <div><dt class="mono">Competitions</dt><dd data-count="3">3</dd></div>
+            <div><dt class="mono">Hardware builds</dt><dd data-count="2">2</dd></div>
+          </dl>
+          <div class="tabs" data-tabs>
+            <div class="tab-row mono" role="tablist" aria-label="What my own projects cover">
+              <button type="button" role="tab" id="ob-1" aria-controls="op-1" aria-selected="true">IoT and hardware</button>
+              <button type="button" role="tab" id="ob-2" aria-controls="op-2" aria-selected="false" tabindex="-1">Mobile</button>
+              <button type="button" role="tab" id="ob-3" aria-controls="op-3" aria-selected="false" tabindex="-1">Business systems</button>
+              <button type="button" role="tab" id="ob-4" aria-controls="op-4" aria-selected="false" tabindex="-1">Recognition</button>
+            </div>
+            <p role="tabpanel" id="op-1" aria-labelledby="ob-1">ESP32 sensors and an ESP32-CAM that water a farm automatically and spot 10+ plant diseases on-device (AgroEzuran), and an ESP32 NFC reader that checks a child in with one tap (Taska).</p>
+            <p role="tabpanel" id="op-2" aria-labelledby="ob-2" hidden>Flutter apps for farmers, bakery staff, teachers and parents, with live data from Firebase and Supabase and push notifications through Firebase Cloud Messaging.</p>
+            <p role="tabpanel" id="op-3" aria-labelledby="ob-3" hidden>An online store and back office for my family’s snack shop (Dapur Kayu Mak), FEFO bakery inventory that rescues surplus stock (ROTEE), and a café point of sale with a live kitchen queue (Halfday Cafe).</p>
+            <p role="tabpanel" id="op-4" aria-labelledby="ob-4" hidden>Gold Award (3rd place) and Best Presenter at DINS 2025 for Taska, Gold Award at RISE 2026 for ROTEE, and Top 20 at UPM PutraHack 2026 for AgroEzuran.</p>
+          </div>
+          <ul class="chips mono"><li>Flutter</li><li>Next.js</li><li>React</li><li>TypeScript</li><li>Supabase</li><li>Firebase</li><li>PHP</li><li>MySQL</li><li>ESP32</li><li>TensorFlow Lite</li><li>NFC</li><li>Cloudflare Workers</li></ul>
+          <ol class="ov-tiles mono" aria-label="The five projects">
+            <li><a href="#p-agroezuran"><img src="assets/work/agroezuran/01.jpg" alt="" loading="lazy"><b>01</b>AgroEzuran<span>PutraHack Top 20</span></a></li>
+            <li><a href="#p-dapur"><img src="assets/work/dapur-kayu-mak/01.jpg" alt="" loading="lazy"><b>02</b>Dapur Kayu Mak<span>Family business</span></a></li>
+            <li><a href="#p-rotee"><img src="assets/work/rotee/01.jpg" alt="" loading="lazy"><b>03</b>ROTEE<span>Gold · RISE 2026</span></a></li>
+            <li><a href="#p-taska"><img src="assets/work/taska/01.jpg" alt="" loading="lazy"><b>04</b>Taska<span>Gold · DINS 2025</span></a></li>
+            <li><a href="#p-halfday"><img src="assets/work/halfday-cafe/01.jpg" alt="" loading="lazy"><b>05</b>Halfday Cafe<span>Point of sale</span></a></li>
           </ol>
-        </div>
+          <p class="mono part"><i></i>On the desk: every project · scroll through each one ↓</p>
+        </article>
       </div></div>
     </section>
 
-    <section class="sec work own" data-state="probe">
+<section class="sec work own" id="p-agroezuran" data-state="probe">
       <div class="sticky"><div class="wrap">
         <article class="card">
           <p class="mono card-no"><span><b class="sig">§03</b> · Project 01 / 05</span><span>Final Year Project</span></p>
@@ -275,7 +296,7 @@
       </div></div>
     </section>
 
-    <section class="sec work own" data-state="oled">
+    <section class="sec work own" id="p-dapur" data-state="oled">
       <div class="sticky"><div class="wrap">
         <article class="card">
           <p class="mono card-no"><span><b class="sig">§03</b> · Project 02 / 05</span><span>Family business</span></p>
@@ -296,7 +317,7 @@
       </div></div>
     </section>
 
-    <section class="sec work own" data-state="xtal">
+    <section class="sec work own" id="p-rotee" data-state="xtal">
       <div class="sticky"><div class="wrap">
         <article class="card">
           <p class="mono card-no"><span><b class="sig">§03</b> · Project 03 / 05</span><span>2-person team</span></p>
@@ -317,7 +338,7 @@
       </div></div>
     </section>
 
-    <section class="sec work own" data-state="nfc">
+    <section class="sec work own" id="p-taska" data-state="nfc">
       <div class="sticky"><div class="wrap">
         <article class="card">
           <p class="mono card-no"><span><b class="sig">§03</b> · Project 04 / 05</span><span>Mobile + IoT</span></p>
@@ -338,7 +359,7 @@
       </div></div>
     </section>
 
-    <section class="sec work own" data-state="printer">
+    <section class="sec work own" id="p-halfday" data-state="printer">
       <div class="sticky"><div class="wrap">
         <article class="card">
           <p class="mono card-no"><span><b class="sig">§03</b> · Project 05 / 05</span><span>Full-stack web</span></p>
@@ -441,9 +462,9 @@
               <div class="jr-body">
                 <p class="mono jr-kind">Leadership</p>
                 <h3 class="jr-title">TechUp: Your First Step into IoT</h3>
-                <p>Facilitator and treasurer for an IoT workshop at UTHM. Guided 30+ participants.</p>
+                <p>Facilitator and treasurer for a UTHM IoT workshop for school students. Guided 30+ participants through their first IoT build.</p>
                 <div class="jr-photos jr-photos--1 jr-43">
-                  <figure class="jr-ph"><img src="assets/journey/techup-1.jpg" alt="Participants at the TechUp IoT workshop" onload="this.parentNode.classList.add('has')" onerror="this.remove()"><figcaption class="mono">TechUp IoT workshop</figcaption></figure>
+                  <figure class="jr-ph"><img src="assets/journey/techup-1.jpg" alt="School students at the TechUp IoT workshop" onload="this.parentNode.classList.add('has')" onerror="this.remove()"><figcaption class="mono">School students at TechUp</figcaption></figure>
                 </div>
               </div>
             </li>

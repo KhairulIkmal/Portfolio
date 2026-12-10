@@ -931,3 +931,28 @@ img[data-device="tv"] {
   .jr-photos--dins { grid-template-rows: auto auto; height: auto; }
   .jr-photos--dins .jr-ph:not(:first-child) figcaption, .jr-photos--row3 figcaption { display: none; }
 }
+
+/* §03 overview: five project tiles that jump to each card */
+.ov-tiles { list-style: none; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ov-tiles a { display: grid; gap: 3px; color: var(--ink); text-decoration: none; font-size: 11.5px; line-height: 1.25; }
+.ov-tiles img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border: 1px solid var(--line); margin-bottom: 5px; filter: saturate(.85); transition: border-color .2s, filter .2s, transform .2s; }
+.ov-tiles b { color: var(--signal); font-weight: 500; font-size: 10px; }
+.ov-tiles span { color: var(--ink-3); font-size: 10px; }
+.ov-tiles a:hover img, .ov-tiles a:focus-visible img { border-color: var(--signal); filter: none; transform: translateY(-2px); }
+.ov-tiles a:hover { color: var(--signal); }
+@media (max-width: 860px) {
+  .ov-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .work.own .sticky .card-wide { padding-top: 14px; }
+  .work.own .sticky .card-wide .stats > div { padding-top: 6px; padding-bottom: 6px; }
+  .ov-tiles { margin-top: 12px; padding-top: 10px; }
+  .ov-tiles img { aspect-ratio: 16 / 8; margin-bottom: 3px; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .work.xp.own .chips { display: none; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .ov-tiles span { display: none; }
+  .ov-tiles img { aspect-ratio: 16 / 7; }
+}
