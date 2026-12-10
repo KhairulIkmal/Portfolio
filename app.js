@@ -1029,6 +1029,30 @@ function initChips() {
   }));
 }
 
+// Journey: the line fills as you scroll, each dot lights when you pass it, and entries slide in once.
+function initJourney() {
+  const list = document.getElementById('journey');
+  if (!list) return;
+  const items = [...list.querySelectorAll('.jr-item')];
+  if (!REDUCE) list.classList.add('anim');
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const mark = innerHeight * 0.62;
+    const r = list.getBoundingClientRect();
+    list.style.setProperty('--p', Math.min(1, Math.max(0, (mark - r.top) / r.height)).toFixed(4));
+    for (const it of items) {
+      const top = it.getBoundingClientRect().top;
+      it.classList.toggle('on', top < mark);
+      if (top < innerHeight * 0.9) it.classList.add('seen');
+    }
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  update();
+}
+
 // Logbook: an oscilloscope trace that draws itself as you scroll.
 function initLogLogos() {
   document.querySelectorAll('#logList li[data-logo]').forEach((li) => {
@@ -2101,6 +2125,7 @@ function initUI() {
   initChips();
   initLogLogos();
   initScope();
+  initJourney();
   initGlobe();
   initReel();
   initCaseFiles();
