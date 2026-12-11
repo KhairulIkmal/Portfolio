@@ -7,20 +7,12 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { codeCanvas, appCanvas, contactCanvas, keyboardCanvas } from './desk.js';
 
-/* ════════════════════════════════════════════════════════════
-   KI-03: the board, plugged in.
-   A realistic dev board in the middle; every device that runs my work
-   is wired to it. Scrolling sends current down the cable to the device
-   a section is about, and its screen shows that system.
-   ════════════════════════════════════════════════════════════ */
-
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-// laser-etched lid of the ESP32 module
 function canTexture() {
   const cv = canvas(512, 512), g = cv.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#c9ccd0'); gr.addColorStop(0.5, '#e4e6e8'); gr.addColorStop(1, '#aeb1b5');
@@ -33,7 +25,6 @@ function canTexture() {
   for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i * 7 + j * 3) % 4 < 2) g.fillRect(388 + i * 13, 398 + j * 13, 11, 11);
   return cv;
 }
-// the printed antenna end of the module
 function antTexture() {
   const cv = canvas(512, 160), g = cv.getContext('2d');
   g.fillStyle = '#121a24'; g.fillRect(0, 0, 512, 160);
@@ -42,7 +33,6 @@ function antTexture() {
   g.stroke();
   return cv;
 }
-// red PN532 NFC module
 function nfcTexture() {
   const cv = canvas(512, 400), g = cv.getContext('2d');
   g.fillStyle = '#7d1712'; g.fillRect(0, 0, 512, 400);
@@ -57,7 +47,7 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { document.documentElement.classList.add('no-webgl'); return; }
-  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) { /* fallback */ }
+  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) {  }
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -89,13 +79,11 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     white: new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.55, envMapIntensity: env }),
   };
 
-  /* ── bench: a dark ESD mat with a faint grid ── */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x141614, roughness: 0.75, metalness: 0.05 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const grid = new THREE.GridHelper(80, 80, 0x262823, 0x1c1e1a); grid.position.y = 0.005; scene.add(grid);
 
-  /* ── the board ─────────────────────────── */
-  const BW = 7, BD = 4.4, BY = 0.6;           // board size, and height on its standoffs
+  const BW = 7, BD = 4.4, BY = 0.6;
   const board = new THREE.Group(); board.position.y = BY; scene.add(board);
   const parts = [];
   const addPart = (o, lift, delay = 0, tilt = 0) => { board.add(o); parts.push({ o, y: o.position.y, rx: o.rotation.x, lift, delay, tilt }); return o; };
@@ -110,7 +98,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 20), M.gold); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.085, z); board.add(ring);
   }
 
-  // U1: ESP32-WROOM module (carrier, metal can, printed antenna)
   const mod = new THREE.Group(); mod.position.set(-1.7, 0.12, 0.1);
   mod.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 2.55), M.blue));
   const ant = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.56), new THREE.MeshStandardMaterial({ map: ctex(antTexture()), roughness: 0.4, metalness: 0.4 }));
@@ -132,7 +119,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   anchor('die', die, 0.35, 0.04, 0);
   addPart(die, 1.2, 0.1, 0.1);
 
-  // DSP1: 0.96" OLED module on four header pins (Dapur Kayu Mak)
   const dsp = new THREE.Group(); dsp.position.set(1.75, 0.45, 1.05);
   dsp.add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.5), M.blue));
   const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 1.0), M.black); glass.position.set(0, 0.045, 0.12); dsp.add(glass);
@@ -142,7 +128,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.06), M.gold); p.position.set(-0.3 + i * 0.2, -0.2, -0.62); dsp.add(p); }
   addPart(dsp, 1.0, 0.2, -0.08);
 
-  // NFC1: PN532 module with its coil; the child's card taps it (Taska)
   const nfc = new THREE.Group(); nfc.position.set(1.75, 0.22, -1.05);
   nfc.add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.05, 1.35), new THREE.MeshStandardMaterial({ map: ctex(nfcTexture()), roughness: 0.45, metalness: 0.2 })));
   const nfcChip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.3), M.ic); nfcChip.position.set(0.55, 0.05, 0.35); nfc.add(nfcChip);
@@ -154,7 +139,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.34, 48), rippleMat); ripple.rotation.x = -Math.PI / 2; ripple.position.y = 0.05; nfc.add(ripple);
   addPart(nfc, 1.3, 0.22, 0.1);
 
-  // J1 headers, USB-C, buttons, status LED, passives
   const header = new THREE.Group(); header.position.set(0.9, 0.2, 1.95);
   header.add(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.24, 0.26), M.plastic));
   const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), M.gold, 18);
@@ -178,7 +162,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
       while (c < n) { const x = -0.65 + rnd() * 1.4, z = -1.6 + rnd() * 3.2; o.position.set(x, 0.115, z); o.rotation.y = rnd() < 0.5 ? 0 : Math.PI / 2; o.updateMatrix(); im.setMatrixAt(c++, o.matrix); }
       const gp = new THREE.Group(); gp.add(im); addPart(gp, lift, 0.08);
     } }
-  // P1: capacitive soil probe off the right edge (AgroEzuran)
   const probe = new THREE.Group();
   const conn = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.9), M.plastic); conn.position.set(3.32, 0.2, 0); probe.add(conn);
   const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.0), M.mask); pBase.position.set(3.95, 0.12, 0); probe.add(pBase);
@@ -191,7 +174,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   addPart(probe, 0.2, 0.2);
   shadowy(board);
 
-  /* ── devices around the board ──────────── */
   const screens = {};
   function makeScreen(name, w, h) {
     const m = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
@@ -200,7 +182,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   }
   const place = (g, x, z, ry) => { g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; };
 
-  // laptop, left
   const laptop = place(new THREE.Group(), -8.6, 1.2, 0.62);
   { const b = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.14, 2.3, 4, 0.05), M.alu); b.position.y = 0.07; laptop.add(b);
     const kb = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.15), new THREE.MeshStandardMaterial({ map: ctex(keyboardCanvas()), roughness: 0.7 }));
@@ -211,7 +192,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   const lapScreen = makeScreen('laptop', 3.12, 1.95); lapScreen.position.set(0, 1.07, 0.037); lid.add(lapScreen);
   shadowy(laptop);
 
-  // big monitor, back left: the plant TV
   const monitor = place(new THREE.Group(), -4.6, -6.0, 0.3);
   { const b = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.08, 1.3, 3, 0.03), M.aluDark); b.position.y = 0.04; monitor.add(b);
     const nk = new THREE.Mesh(new RoundedBoxGeometry(0.34, 2.6, 0.14, 3, 0.05), M.aluDark); nk.position.set(0, 1.3, -0.35); monitor.add(nk);
@@ -219,7 +199,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   const monScreen = makeScreen('monitor', 6.24, 3.51); monScreen.position.set(0, 3.32, -0.159); monitor.add(monScreen);
   shadowy(monitor);
 
-  // tablet on a stand, right
   const tablet = place(new THREE.Group(), 8.4, 0.4, -0.6);
   { const b = new THREE.Mesh(new RoundedBoxGeometry(1.3, 0.06, 1.0, 3, 0.02), M.aluDark); b.position.y = 0.03; tablet.add(b);
     const a = new THREE.Mesh(new RoundedBoxGeometry(0.55, 1.1, 0.06, 3, 0.02), M.aluDark); a.position.set(0, 0.55, -0.15); a.rotation.x = -0.3; tablet.add(a); }
@@ -228,7 +207,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   const tabScreen = makeScreen('tablet', 2.72, 1.7); tabScreen.position.z = 0.036; tab.add(tabScreen);
   shadowy(tablet);
 
-  // phone in a dock, front right
   const phone = place(new THREE.Group(), 5.6, 4.6, -0.45);
   { const d = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.22, 0.62, 3, 0.06), M.plastic); d.position.y = 0.11; phone.add(d); }
   const ph = new THREE.Group(); ph.position.set(0, 0.95, -0.05); ph.rotation.x = -0.26; phone.add(ph);
@@ -237,7 +215,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   const phScreen = makeScreen('phone', 0.7, 1.5); phScreen.position.z = 0.037; ph.add(phScreen);
   shadowy(phone);
 
-  // receipt printer, back right (Halfday Cafe)
   const printer = place(new THREE.Group(), 5.6, -5.2, -0.35);
   { const b = new THREE.Mesh(new RoundedBoxGeometry(1.6, 0.66, 1.2, 4, 0.1), M.plastic); b.position.y = 0.33; printer.add(b);
     const s = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.07), M.black); s.position.set(0, 0.665, -0.2); printer.add(s); }
@@ -249,7 +226,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   paper.position.set(0, 0.67, -0.2); paper.rotation.x = -0.28; printer.add(paper);
   shadowy(printer);
 
-  /* ── cables: board connector -> floor -> device; current pulses along them ── */
   const cableShader = () => new THREE.ShaderMaterial({
     uniforms: { uP: { value: 0 }, uI: { value: 0 }, uHot: { value: new THREE.Color(0xff5a1f) } },
     vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -280,19 +256,16 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     const mat = cableShader();
     const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.07, 10, false), mat);
     scene.add(mesh);
-    // a plug at the device end
     const plug = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.14, 0.34, 2, 0.04), M.plastic);
     plug.position.copy(b); plug.lookAt(b.clone().add(dir)); plug.castShadow = true; scene.add(plug);
     cables[name] = mat;
   }
-  // board connectors in world space (board group sits at y = BY)
   cable('laptop', [-3.5, BY + 0.2, 1.3], laptop, [1.72, 0.07, 0.2]);
   cable('monitor', [-2.2, BY + 0.15, -2.2], monitor, [0.5, 0.05, 0.3]);
   cable('tablet', [3.5, BY + 0.2, -1.5], tablet, [0, 0.05, 0.5]);
   cable('phone', [2.6, BY + 0.2, 2.2], phone, [0, 0.12, 0.31]);
   cable('printer', [1.8, BY + 0.15, -2.2], printer, [0, 0.1, 0.6]);
 
-  /* ── lights ─────────────────────────────── */
   const key = new THREE.SpotLight(0xfff0dc, 420, 0, 0.62, 0.7, 2);
   key.position.set(-2, 16, 6); key.target.position.set(0, 0, -0.5);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.radius = 4;
@@ -300,7 +273,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
   scene.add(new THREE.HemisphereLight(0x9fb4d8, 0x14100c, 0.4));
   const rim = new THREE.PointLight(0xff5a1f, 26, 22, 2); rim.position.set(-7, 4, -6); scene.add(rim);
 
-  /* ── screen content (same screens as the desk) ── */
   const TEX = {};
   function img(k, src, crop) { const t = loader.load(src, () => fitAll()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; TEX[k] = { t, crop }; }
   function cnv(k, cv) { TEX[k] = { t: ctex(cv) }; }
@@ -336,10 +308,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     stats: [['Items', '3'], ['Total', 'RM 27.50', 1], ['Table', '4']],
     rows: [['Iced latte', 'RM 11.00'], ['Croffle', 'RM 9.50'], ['Americano', 'RM 7.00'], ['Sent to printer', 'PRINTING', 1]] }));
 
-  /* ════════════════════════════════════════
-     SCROLL CHOREOGRAPHY
-     live: which cables carry current. focus: which screen is bright.
-     ════════════════════════════════════════ */
   const DEV = ['laptop', 'monitor', 'tablet', 'phone'];
   const CAB = ['laptop', 'monitor', 'tablet', 'phone', 'printer'];
   const v = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -411,7 +379,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     }
   }
 
-  /* ── callouts (the original PCB tags) ───── */
   const coWrap = document.getElementById('callouts');
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'co-svg'); coWrap.appendChild(svg);
@@ -451,25 +418,20 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     const act = activeAt(scrollY);
     if (act !== lastActive) { lastActive = act; setScreens(act); }
 
-    // explode the board parts upward (the §01 view)
     for (const p of parts) {
       const e = smooth(cur.ex * 1.3 - p.delay);
       p.o.position.y = p.y + p.lift * e; p.o.rotation.x = p.rx + p.tilt * e;
     }
-    // screens: brightness from power and focus
     DEV.forEach((d, i) => {
       const s = screens[d]; s.flash = Math.max(0, (s.flash || 0) - dt * 3);
       s.mat.color.setScalar(smooth(cur.pow) * (0.25 + 0.6 * cur.f[i]) * (1 - s.flash * 0.6));
     });
-    // current flows down every live cable
     CAB.forEach((c, i) => { cables[c].uniforms.uP.value = t * 0.6 * motion + i * 0.21; cables[c].uniforms.uI.value = 0.15 + cur.l[i] * 0.85; });
     ledMat.emissiveIntensity = (REDUCE || Math.floor(t * 1.1) % 2 === 0) ? 4 : 0.5;
 
-    // OLED: a Dapur Kayu Mak order is paid by DuitNow QR
     oledT += dt; const ph2 = oledT / 2.4; if (ph2 > 1.5) { oledT = 0; oledN++; }
     drawOLED(oled, oledN, REDUCE ? 1 : ph2); oledTex.needsUpdate = true;
 
-    // Taska tap
     const tapping = act.act === 'nfc' && !REDUCE; if (tapping) tapT += dt;
     const c = tapT % 3.2;
     const down = !tapping ? 0 : c < 0.7 ? smooth(c / 0.7) : c < 1.6 ? 1 : c < 2.3 ? 1 - smooth((c - 1.6) / 0.7) : 0;
@@ -477,16 +439,13 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     const on = tapping && c >= 0.7 && c < 1.6, rp = on ? (c - 0.7) / 0.9 : 0;
     ripple.scale.setScalar(1 + rp * 2.2); rippleMat.opacity = on ? (1 - rp) * 0.9 : 0;
 
-    // Agro probe LED pulses while it reads the soil
     probeLedMat.emissiveIntensity = act.act === 'agro' ? 1.5 + Math.sin(t * 5) * 1.2 * motion : 0.3;
 
-    // Halfday printer
     const printing = act.act === 'printer'; printT = printing ? (printT + dt) % 5 : 0;
     const pp = REDUCE ? 1 : printing ? smooth(printT / 3) : 0.35;
     paper.scale.y = Math.max(0.001, pp); rTex.repeat.set(1, Math.max(0.001, pp)); rTex.offset.set(0, 1 - pp);
     prLedMat.emissiveIntensity = printing && printT < 3 ? (Math.floor(t * 6) % 2 ? 3 : 0.4) : 1;
 
-    // camera
     mouse.sx = lerp(mouse.sx, mouse.x, 0.05); mouse.sy = lerp(mouse.sy, mouse.y, 0.05);
     const par = mobile ? 0 : 0.6 * motion;
     camera.position.set(cur.c[0] + mouse.sx * par + Math.sin(t * 0.3) * 0.08 * motion, cur.c[1] - mouse.sy * par * 0.6, cur.c[2]);
@@ -494,7 +453,6 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     const w = innerWidth, h = innerHeight;
     if (Math.abs(cur.ox) > 0.002) camera.setViewOffset(w, h, -cur.ox * w, 0, w, h); else camera.clearViewOffset();
 
-    // callouts
     if (!mobile) {
       scene.updateMatrixWorld();
       const vis = smooth((cur.lb - 0.55) / 0.4); coWrap.style.opacity = vis.toFixed(3);

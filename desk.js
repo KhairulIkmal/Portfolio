@@ -6,24 +6,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-/* ════════════════════════════════════════════════════════════
-   KI-02: the desk the work was built on.
-   Every project runs on a real device here: the camera moves to the
-   device a section is about, and its screen shows that system.
-   Built from primitives in code, with the real screenshots on the screens.
-   ════════════════════════════════════════════════════════════ */
-
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
-// what each callout is pinned to on the desk
 const TAGS = {
   shield: 'LAPTOP · Work', die: 'LAPTOP · Stack', ant: 'TROPHY · Awards', led: 'LAMP · Status',
   header: 'BOOKS · Education', sw: 'ESP32 · Workshop', usb: 'PHONE · Contact',
 };
 
-/* ── canvases for the screens that have no screenshot ───────── */
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
@@ -67,7 +58,6 @@ export function codeCanvas() {
   return cv;
 }
 
-// a small app screen: header, stat tiles, then a list
 export function appCanvas(w, h, s) {
   const cv = canvas(w, h), g = cv.getContext('2d');
   const u = Math.min(w, h) / 100, tall = h > w;
@@ -120,7 +110,7 @@ export function keyboardCanvas() {
     const kw = (1024 - 40) / 14;
     for (let i = 0; i < n; i++) {
       let w = kw - 8, x = 20 + i * kw + (14 - n) * kw / 2;
-      if (r === 4) { // space bar row
+      if (r === 4) {
         if (i === 4) { w = kw * 5 - 8; } else if (i > 4) x += kw * 4;
       }
       if (r === 4 && i > 4 + 5) continue;
@@ -157,12 +147,12 @@ function rng(seed) { let x = seed >>> 0; return () => ((x = (x * 1664525 + 10139
 function grassCanvas() {
   const cv = canvas(1024, 1024), g = cv.getContext('2d'), r = rng(7);
   g.fillStyle = '#4a7a30'; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 60; i++) { // soft patches
+  for (let i = 0; i < 60; i++) {
     const x = r() * 1024, y = r() * 1024, rad = 40 + r() * 120;
     const gr = g.createRadialGradient(x, y, 0, x, y, rad); const c = r() > 0.5 ? '90,140,55' : '58,95,36';
     gr.addColorStop(0, 'rgba(' + c + ',.55)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
-  for (let i = 0; i < 26000; i++) { // blades
+  for (let i = 0; i < 26000; i++) {
     const x = r() * 1024, y = r() * 1024, l = 4 + r() * 9, a = -Math.PI / 2 + (r() - 0.5) * 0.9;
     const k = r(); g.strokeStyle = k < 0.33 ? '#3b6626' : k < 0.66 ? '#5f9a3c' : k < 0.97 ? '#79b24c' : '#b9b25a';
     g.lineWidth = 1 + r() * 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
@@ -174,7 +164,7 @@ function soilCanvas() {
   g.fillStyle = '#3a2618'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 9000; i++) { const v = r(); g.fillStyle = v < 0.5 ? 'rgba(20,12,6,.5)' : v < 0.85 ? 'rgba(92,64,40,.55)' : 'rgba(150,120,90,.5)'; const sz = 1 + r() * 3.5; g.fillRect(r() * 512, r() * 512, sz, sz); }
   for (let i = 0; i < 160; i++) { const x = r() * 512, y = r() * 512, rad = 2 + r() * 5; g.fillStyle = r() > 0.5 ? '#6b5442' : '#2b1b10'; g.beginPath(); g.ellipse(x, y, rad, rad * 0.7, r() * 3, 0, 7); g.fill(); }
-  for (let i = 0; i < 70; i++) { g.strokeStyle = 'rgba(196,170,100,.6)'; g.lineWidth = 1.5; const x = r() * 512, y = r() * 512, a = r() * 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke(); } // straw mulch
+  for (let i = 0; i < 70; i++) { g.strokeStyle = 'rgba(196,170,100,.6)'; g.lineWidth = 1.5; const x = r() * 512, y = r() * 512, a = r() * 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke(); }
   return cv;
 }
 function plankCanvas(base, seed = 3, planks = 4) {
@@ -182,22 +172,22 @@ function plankCanvas(base, seed = 3, planks = 4) {
   for (let p = 0; p < planks; p++) {
     g.fillStyle = base; g.fillRect(p * pw, 0, pw, 512);
     g.fillStyle = 'rgba(' + (r() > 0.5 ? '255,230,200' : '0,0,0') + ',' + (0.05 + r() * 0.1) + ')'; g.fillRect(p * pw, 0, pw, 512);
-    for (let i = 0; i < 40; i++) { // grain
+    for (let i = 0; i < 40; i++) {
       g.strokeStyle = 'rgba(40,22,10,' + (0.12 + r() * 0.2) + ')'; g.lineWidth = 0.8 + r() * 1.5;
       const x0 = p * pw + r() * pw; g.beginPath(); g.moveTo(x0, 0);
       for (let y = 0; y <= 512; y += 32) g.lineTo(x0 + Math.sin(y * 0.02 + i) * 3 + (r() - 0.5) * 2, y);
       g.stroke();
     }
     if (r() > 0.4) { const kx = p * pw + pw * (0.3 + r() * 0.4), ky = r() * 512; g.fillStyle = 'rgba(50,28,12,.6)'; g.beginPath(); g.ellipse(kx, ky, 5, 9, 0, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(20,10,4,.75)'; g.fillRect(p * pw, 0, 3, 512); // gap between planks
-    g.fillStyle = '#2a2a2a'; for (const y of [40, 470]) { g.beginPath(); g.arc(p * pw + pw / 2, y, 3, 0, 7); g.fill(); } // nails
+    g.fillStyle = 'rgba(20,10,4,.75)'; g.fillRect(p * pw, 0, 3, 512);
+    g.fillStyle = '#2a2a2a'; for (const y of [40, 470]) { g.beginPath(); g.arc(p * pw + pw / 2, y, 3, 0, 7); g.fill(); }
   }
   return cv;
 }
 function zincCanvas() {
   const cv = canvas(256, 256), g = cv.getContext('2d'), r = rng(5);
   for (let x = 0; x < 256; x++) { const v = 150 + Math.sin(x / 256 * Math.PI * 2 * 8) * 60; g.fillStyle = 'rgb(' + v + ',' + (v + 4) + ',' + (v + 8) + ')'; g.fillRect(x, 0, 1, 256); }
-  for (let i = 0; i < 18; i++) { const x = r() * 256, gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(140,70,30,.0)'); gr.addColorStop(1, 'rgba(140,70,30,.45)'); g.fillStyle = gr; g.fillRect(x, 120 + r() * 80, 3 + r() * 6, 136); } // rust streaks
+  for (let i = 0; i < 18; i++) { const x = r() * 256, gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(140,70,30,.0)'); gr.addColorStop(1, 'rgba(140,70,30,.45)'); g.fillStyle = gr; g.fillRect(x, 120 + r() * 80, 3 + r() * 6, 136); }
   return cv;
 }
 function gravelCanvas() {
@@ -236,7 +226,7 @@ function sickLeafCanvas() {
   const cv = canvas(256, 256), g = cv.getContext('2d'), r = rng(31);
   g.fillStyle = '#a7a43a'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 40; i++) { const x = r() * 256, y = r() * 256, rad = 18 + r() * 30, gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(214,190,60,.7)'); gr.addColorStop(1, 'rgba(214,190,60,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
-  for (let i = 0; i < 26; i++) { // leaf spots: dark centre, brown ring, yellow halo
+  for (let i = 0; i < 26; i++) {
     const x = r() * 256, y = r() * 256, rad = 5 + r() * 12;
     g.fillStyle = 'rgba(230,200,70,.8)'; g.beginPath(); g.arc(x, y, rad * 1.6, 0, 7); g.fill();
     g.fillStyle = '#6b3f1c'; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
@@ -258,14 +248,12 @@ function agroAlertCanvas() {
   g.fillStyle = '#e8efe6'; g.font = '600 26px Archivo, sans-serif'; g.fillText('09:41', 66, 58);
   g.textAlign = 'center'; g.font = '300 150px Archivo, sans-serif'; g.fillText('09:41', W / 2, 300);
   g.font = '500 30px Archivo, sans-serif'; g.fillText('Monday, 7 December', W / 2, 350); g.textAlign = 'left';
-  // notification
   g.fillStyle = 'rgba(245,245,240,.94)'; rrect(g, 36, 420, W - 72, 250, 34); g.fill();
   g.fillStyle = '#2f7d3a'; rrect(g, 64, 448, 60, 60, 14); g.fill();
   g.fillStyle = '#fff'; g.font = '800 38px Archivo, sans-serif'; g.fillText('A', 82, 492);
   g.fillStyle = '#5c625b'; g.font = '600 24px Archivo, sans-serif'; g.fillText('AGROEZURAN', 140, 488); g.textAlign = 'right'; g.fillText('now', W - 64, 488); g.textAlign = 'left';
   g.fillStyle = '#c62828'; g.font = '800 34px Archivo, sans-serif'; g.fillText('Disease detected', 64, 560);
   g.fillStyle = '#1b1d1a'; g.font = '500 28px Archivo, sans-serif'; g.fillText('Leaf spot (87%) on Bed 2,', 64, 604); g.fillText('Plant 3. Tap to see photo.', 64, 642);
-  // camera frame card with the leaf and a box
   g.fillStyle = 'rgba(245,245,240,.94)'; rrect(g, 36, 700, W - 72, 430, 34); g.fill();
   g.save(); rrect(g, 64, 728, W - 128, 300, 20); g.clip();
   g.drawImage(sickLeafCanvas(), 64, 728, W - 128, 300);
@@ -282,7 +270,6 @@ function drawTankLcd(g, pct, pumping) {
   g.fillStyle = '#4ab8ff'; g.font = '700 20px "IBM Plex Mono", monospace'; g.textBaseline = 'middle';
   g.fillText('WATER LEVEL', 14, 20);
   g.font = '800 64px "IBM Plex Mono", monospace'; g.fillStyle = pct < 25 ? '#ff4a3a' : '#7fe0ff'; g.fillText(pct + '%', 14, 74);
-  // vertical segment gauge on the right
   for (let i = 0; i < 10; i++) { const on = i < Math.round(pct / 10); g.fillStyle = on ? (pct < 25 ? '#ff4a3a' : '#4ab8ff') : '#10222c'; g.fillRect(200, 150 - i * 14, 42, 10); }
   g.font = '700 18px "IBM Plex Mono", monospace'; g.fillStyle = '#8aa'; g.fillText(Math.round(pct * 5) + ' / 500 L', 14, 124);
   g.fillStyle = pumping ? '#5dff6a' : '#556'; g.fillText(pumping ? '▸ PUMP ON' : '  PUMP OFF', 14, 154);
@@ -290,7 +277,6 @@ function drawTankLcd(g, pct, pumping) {
   for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
 }
 
-// Taska attendance terminal screen: idle (tap prompt + today's count) or a check-in confirmation
 function drawCheckIn(g, st) {
   const W = 640, H = 380, sans = 'Archivo, sans-serif', mono = '"IBM Plex Mono", monospace';
   g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -299,7 +285,6 @@ function drawCheckIn(g, st) {
     g.fillStyle = '#6b3fa0'; g.fillRect(0, 0, W, 64);
     g.fillStyle = '#fff'; g.font = '800 28px ' + sans; g.fillText('TASKA ZURAH', 24, 33);
     g.font = '600 20px ' + mono; g.textAlign = 'right'; g.fillText('07:4' + (st.n % 10), W - 24, 34); g.textAlign = 'left';
-    // NFC glyph
     g.strokeStyle = '#6b3fa0'; g.lineWidth = 7; g.lineCap = 'round';
     for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(110, 170, 26 + i * 22, -0.75, 0.75); g.stroke(); }
     g.fillStyle = '#6b3fa0'; g.beginPath(); g.arc(110, 170, 9, 0, 7); g.fill();
@@ -314,7 +299,6 @@ function drawCheckIn(g, st) {
   g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(0, 0, W, 64);
   g.fillStyle = '#fff'; g.font = '800 26px ' + sans; g.fillText('CHECKED IN', 24, 33);
   g.font = '600 20px ' + mono; g.textAlign = 'right'; g.fillText('07:4' + (st.n % 10) + ' AM', W - 24, 34); g.textAlign = 'left';
-  // avatar + tick
   g.fillStyle = '#ffffff'; g.beginPath(); g.arc(110, 180, 66, 0, 7); g.fill();
   g.fillStyle = '#6b3fa0'; g.font = '800 64px ' + sans; g.textAlign = 'center'; g.fillText(st.student[0], 110, 184); g.textAlign = 'left';
   g.fillStyle = '#0f6b37'; g.beginPath(); g.arc(160, 228, 24, 0, 7); g.fill();
@@ -342,7 +326,6 @@ function solarCanvas() {
 function drawLedBoard(g, d) {
   const W = 768, H = 384, mono = '"IBM Plex Mono", monospace';
   g.fillStyle = '#030405'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle'; g.textAlign = 'left';
-  // header
   g.fillStyle = '#ffb347'; g.font = '800 30px ' + mono; g.fillText('AGROEZURAN', 20, 28);
   g.fillStyle = '#6f7a80'; g.font = '600 20px ' + mono; g.fillText('PLOT 01 · SENSOR READINGS', 232, 30);
   g.fillStyle = d.flash ? '#5dff6a' : '#1d5a24'; g.beginPath(); g.arc(W - 30, 28, 8, 0, 7); g.fill();
@@ -357,19 +340,15 @@ function drawLedBoard(g, d) {
     g.fillStyle = '#16232a'; g.fillRect(x, y, w, 14); g.fillStyle = col; g.fillRect(x, y, w * Math.min(100, pct) / 100, 14);
     if (marks) for (const m of marks) { g.fillStyle = '#e8eef0'; g.fillRect(x + w * m / 100 - 1, y - 6, 3, 26); }
   };
-  // soil moisture, with the pump thresholds marked
   const sc = d.soil < 35 ? '#ff5a3a' : d.soil < 50 ? '#ffc24a' : '#5dff6a';
   tile(16, 64, 'SOIL MOISTURE', d.soil + '%', sc);
   bar(180, 128, 178, d.soil, sc, [35, 60]);
   g.fillStyle = '#5c6b72'; g.font = '600 15px ' + mono; g.fillText('ON<35   OFF≥60', 180, 162);
-  // humidity + temperature
   tile(392, 64, 'HUMIDITY · TEMP', d.hum + '%', '#5dff6a');
   g.fillStyle = '#ffd84a'; g.font = '800 40px ' + mono; g.textAlign = 'right'; g.fillText(d.temp + '°C', 392 + TW - 18, 64 + 74); g.textAlign = 'left';
-  // water tank
   const tc = d.tank < 25 ? '#ff5a3a' : '#4ab8ff';
   tile(16, 190, 'WATER TANK', d.tank + '%', tc);
   bar(180, 254, 178, d.tank, tc);
-  // weather, with an icon
   tile(392, 190, 'WEATHER', d.weather, { SUNNY: '#ffd84a', CLOUDY: '#c8d0d8', RAIN: '#7fd0ff' }[d.weather], 42);
   const ix = 392 + TW - 62, iy = 190 + 66;
   if (d.weather === 'SUNNY') {
@@ -379,7 +358,6 @@ function drawLedBoard(g, d) {
     g.fillStyle = '#c8d0d8'; for (const [dx, dy, r] of [[-18, 4, 18], [4, -8, 24], [24, 6, 16], [0, 10, 18]]) { g.beginPath(); g.arc(ix + dx, iy + dy - 6, r, 0, 7); g.fill(); }
     if (d.weather === 'RAIN') { g.strokeStyle = '#4ab8ff'; g.lineWidth = 5; for (const dx of [-18, 0, 18]) { g.beginPath(); g.moveTo(ix + dx, iy + 26); g.lineTo(ix + dx - 6, iy + 42); g.stroke(); } }
   }
-  // status strip
   let txt, col, bg;
   if (d.alert) { bg = d.flash ? '#b3170f' : '#5a0a06'; col = '#ffffff'; txt = '! LEAF SPOT · BED 2 / P3 · 87%'; }
   else if (d.weather === 'RAIN') { bg = '#0b2a40'; col = '#7fd0ff'; txt = 'RAINING · IRRIGATION SKIPPED'; }
@@ -388,7 +366,6 @@ function drawLedBoard(g, d) {
   else { bg = '#0d1f12'; col = '#5dff6a'; txt = 'PUMP OFF · SOIL OK'; }
   g.fillStyle = bg; rrect(g, 16, 316, W - 32, 54, 10); g.fill();
   g.fillStyle = col; g.font = '800 28px ' + mono; g.fillText(txt, 34, 344);
-  // LED dot mask
   g.fillStyle = 'rgba(0,0,0,.32)';
   for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
   for (let x = 0; x < W; x += 3) g.fillRect(x, 0, 1, H);
@@ -443,7 +420,6 @@ function certCanvas(title, sub) {
   return cv;
 }
 
-/* ════════════════════════════════════════════════════════════ */
 export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas, leafCanvas }) {
   const cvs = document.getElementById('scene');
   let renderer;
@@ -453,7 +429,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     document.documentElement.classList.add('no-webgl');
     return;
   }
-  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) { /* fallback fonts */ }
+  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) {  }
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -475,7 +451,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const canvasTex = (cv) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
   const shadowy = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
 
-  /* ── materials ─────────────────────────── */
   const env = 0.55;
   const M = {
     alu: new THREE.MeshStandardMaterial({ color: 0x9a9da1, roughness: 0.32, metalness: 0.9, envMapIntensity: env }),
@@ -494,7 +469,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     soil: new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 1 }),
   };
 
-  /* ── room: wall and desk ───────────────── */
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 24), new THREE.MeshStandardMaterial({ color: 0x1b1c1a, roughness: 0.95 }));
   wall.position.set(0, 6, -4.2); wall.receiveShadow = true; scene.add(wall);
 
@@ -508,8 +482,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const anchors = {};
   const anchor = (id, parent, x, y, z) => { const a = new THREE.Object3D(); a.position.set(x, y, z); parent.add(a); anchors[id] = a; };
 
-  /* ── screens: every device's display is one of these ─── */
-  const screens = {};   // name -> { mesh, mat, aspect, key }
+  const screens = {};
   function roundedPlane(w, h, r, rBottom = r) {
     const x = -w / 2, y = -h / 2, sh = new THREE.Shape();
     sh.moveTo(x + rBottom, y); sh.lineTo(x + w - rBottom, y); sh.quadraticCurveTo(x + w, y, x + w, y + rBottom);
@@ -538,19 +511,12 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     return mesh;
   }
 
-  // A cable lying on the desk between two points, sagging through optional mid points.
   function cord(pts, r = 0.035, col = 0x161616) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, r, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }));
     m.castShadow = true; scene.add(m); return m;
   }
 
-  /* Plan (top view, x right, z toward you; desk spans x -8.5..8.5, z -4.2..3.8):
-     back:   lamp (-7.7) · monitor (-2.9) · laptop (1.6) · tablet (5.2) · trophy (7.5)
-     front:  books (-7.3) · plant (-5.6) · breadboard (-3.2) · notebook + badge · phone (-0.9)
-             · mouse (4.2) · mug (5.4) · NFC reader (7.2) · printer (7.4, middle right) */
-
-  /* ── laptop: a MacBook-style notebook, 16:9 panel so full desktop pages fit ── */
   const laptop = new THREE.Group();
   laptop.position.set(1.6, 0.03, 0.7); laptop.rotation.y = -0.12; scene.add(laptop);
   const lb = slab(3.9, 2.55, 0.12, 0.17, M.spaceGrey, 0.03); lb.rotation.x = -Math.PI / 2; lb.position.y = 0.06; laptop.add(lb);
@@ -572,8 +538,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const lid = new THREE.Group(); lid.position.set(0, 0.12, -1.25); laptop.add(lid);
   const lidBody = slab(3.9, 2.5, 0.045, 0.15, M.spaceGrey, 0.012); lidBody.position.y = 1.25; lid.add(lidBody);
   const bezel = new THREE.Mesh(roundedPlane(3.86, 2.46, 0.13), M.glass); bezel.position.set(0, 1.25, 0.0235); lid.add(bezel);
-  // panel = macOS menu bar strip (top 0.08) + the page below it; the notch sits in the menu bar,
-  // so it never covers the screenshot
   const lapScreen = makeScreen('laptop', 3.74, 2.24, 0, 0.02); lapScreen.position.set(0, 1.23, 0.025); lid.add(lapScreen);
   const menuMat = new THREE.MeshBasicMaterial({ map: canvasTex(menuBarCanvas()), toneMapped: false });
   const menuBar = new THREE.Mesh(roundedPlane(3.74, 0.08, 0.06, 0), menuMat); menuBar.position.set(0, 2.39, 0.025); lid.add(menuBar);
@@ -583,7 +547,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   anchor('shield', lid, -1.4, 2.0, 0.05);
   shadowy(laptop);
 
-  /* ── monitor: the plant TV / big dashboard ─ */
   const monitor = new THREE.Group();
   monitor.position.set(-2.9, 0, -2.55); monitor.rotation.y = 0.14; scene.add(monitor);
   const mBase = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.07, 1.05, 3, 0.03), M.aluDark); mBase.position.y = 0.035; monitor.add(mBase);
@@ -593,16 +556,13 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const monLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.01), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 })); monLed.position.set(2.2, 1.2, -0.13); monitor.add(monLed);
   const webcam = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.16, 0.18, 2, 0.05), M.plastic); webcam.position.set(0, 4.06, -0.18); monitor.add(webcam);
   const wlens = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), new THREE.MeshStandardMaterial({ color: 0x223344, roughness: 0.05, metalness: 0.6 })); wlens.position.set(0, 4.06, -0.089); monitor.add(wlens);
-  // sticky notes on the bezel
   [['#f6d75a', ['UAT fri', 'OEE v2']], ['#ff9b6a', ['deploy', 'tally →', 'PSG']]].forEach(([c, l], i) => {
     const note = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: canvasTex(noteCanvas(c, l)), roughness: 0.9 }));
     note.position.set(2.18 - i * 0.02, 1.45 + i * 0.47, -0.125); note.rotation.z = (i ? -0.08 : 0.06); monitor.add(note);
   });
   shadowy(monitor);
-  // video cable from the monitor to the laptop's left side
   cord([[-2.95, 0.6, -2.9], [-2.9, 0.05, -3.1], [-1.2, 0.04, -1.6], [-0.2, 0.05, -0.6], [-0.25, 0.1, 0.05]]);
 
-  /* ── tablet: an iPad-style slate on a stand ─ */
   const tablet = new THREE.Group();
   tablet.position.set(5.2, 0, -1.1); tablet.rotation.y = -0.42; scene.add(tablet);
   const sBase = new THREE.Mesh(new RoundedBoxGeometry(1.2, 0.06, 0.9, 3, 0.02), M.aluDark); sBase.position.y = 0.03; tablet.add(sBase);
@@ -616,12 +576,8 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const tBackCam = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.2, 0.03, 3, 0.05), M.spaceGrey); tBackCam.position.set(-1.2, 0.72, -0.035); tab.add(tBackCam);
   shadowy(tablet);
 
-  /* ── phone: an iPhone-style handset in a dock, front of the desk ── */
   const phone = new THREE.Group();
   phone.position.set(-0.9, 0, 2.55); phone.rotation.y = 0.15; scene.add(phone);
-  // Stand: a low aluminium base, a ledge the phone's bottom edge sits on, a small front lip,
-  // and a back rest leaning at the same angle as the phone. The phone's lowest corner is placed
-  // just above the ledge (0.12), so nothing passes through it.
   const rubber = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.95 });
   const sBase2 = slab(0.95, 0.78, 0.06, 0.12, M.aluDark, 0.015); sBase2.rotation.x = -Math.PI / 2; sBase2.position.set(0, 0.03, -0.02); phone.add(sBase2);
   const ledge = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.06, 0.22, 3, 0.02), M.aluDark); ledge.position.set(0, 0.09, 0.21); phone.add(ledge);
@@ -635,15 +591,12 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   ph.add(slab(0.78, 1.62, 0.07, 0.135, M.titanium, 0.018));
   const phGlass = new THREE.Mesh(roundedPlane(0.76, 1.6, 0.125), M.glass); phGlass.position.z = 0.0355; ph.add(phGlass);
   const phScreen = makeScreen('phone', 0.72, 1.56, 0.09); phScreen.position.z = 0.037; ph.add(phScreen);
-  // Dynamic Island: a black pill floating over the top of the screen
   const islandGeo = roundedPlane(0.2, 0.058, 0.029);
   const island = new THREE.Mesh(islandGeo, new THREE.MeshBasicMaterial({ color: 0x000000 })); island.position.set(0, 0.705, 0.0385); ph.add(island);
   const islandCam = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12), M.lens); islandCam.position.set(0.065, 0.705, 0.039); ph.add(islandCam);
-  // side buttons: action + volume on the left, power on the right
   for (const [x, y, h] of [[-0.393, 0.45, 0.07], [-0.393, 0.3, 0.13], [-0.393, 0.14, 0.13], [0.393, 0.3, 0.2]]) {
     const b = new THREE.Mesh(new RoundedBoxGeometry(0.014, h, 0.03, 2, 0.006), M.titanium); b.position.set(x, y, 0); ph.add(b);
   }
-  // rear camera plateau with three lenses
   const bump = slab(0.34, 0.34, 0.03, 0.08, M.titanium, 0.008); bump.position.set(-0.17, 0.56, -0.048); ph.add(bump);
   for (const [x, y] of [[-0.24, 0.64], [-0.24, 0.48], [-0.1, 0.56]]) {
     const l = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 20), M.lens); l.rotation.x = Math.PI / 2; l.position.set(x, y, -0.07); ph.add(l);
@@ -652,7 +605,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   shadowy(phone);
   cord([[-0.9, 0.05, 2.25], [-0.6, 0.03, 1.7], [-0.3, 0.03, 1.2], [-0.24, 0.08, 0.55]], 0.025, 0xe6e2d8);
 
-  /* ── notebook, pen and the Lam Soon staff badge ── */
   const notebook = new THREE.Group(); notebook.position.set(-1.9, 0, -0.6); notebook.rotation.y = 0.3; scene.add(notebook);
   const nbCover = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.07, 1.9, 2, 0.02), new THREE.MeshStandardMaterial({ color: 0x24282c, roughness: 0.85 })); nbCover.position.y = 0.035; notebook.add(nbCover);
   const band = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.075, 1.92), new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.6 })); band.position.set(0.5, 0.036, 0); notebook.add(band);
@@ -666,10 +618,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   shadowy(badge);
   cord([[-1.75, 0.09, 0.57], [-1.55, 0.03, 0.2], [-1.0, 0.02, 0.1], [-1.1, 0.02, 0.7], [-1.4, 0.03, 0.4], [-1.75, 0.09, 0.57]], 0.018, 0xc8102e);
 
-  /* ── AgroEzuran: a small-scale smart farm diorama ──
-     Pondok with a solar roof (the main ESP32, charge controller and battery live inside), an LED status
-     board, raised beds with soil probes and drip lines, a water tank with a level sensor, the pump,
-     a humidity sensor, an ESP32-CAM and a CCTV camera watching the beds. */
   const farm = new THREE.Group(); farm.position.set(-4.9, 0, 1.75); farm.rotation.y = 0.12; scene.add(farm);
   const FM = {
     board: new THREE.MeshStandardMaterial({ color: 0x5b3d26, roughness: 0.85 }),
@@ -688,7 +636,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     blueBoard: new THREE.MeshStandardMaterial({ color: 0x1f5fbf, roughness: 0.5 }),
     water: new THREE.MeshBasicMaterial({ color: 0x5fc4ff, transparent: true, opacity: 0.85, toneMapped: false }),
   };
-  const G = 0.14; // ground level on top of the board
+  const G = 0.14;
   const tx = (cv, rx = 1, ry = 1) => { const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
   const plankTex = tx(plankCanvas('#9a6b43')), plankDarkTex = tx(plankCanvas('#6e4a2c', 8, 2)), boardTex = tx(plankCanvas('#5b3d26', 13, 6), 0.5, 0.5);
   FM.plank.map = plankTex; FM.plank.bumpMap = plankTex; FM.plank.bumpScale = 0.6; FM.plank.color.set(0xffffff);
@@ -709,45 +657,41 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     parent.add(m); return m;
   };
 
-  // board, grass, a gravel path to the pondok
   const fBase = slab(3.8, 2.5, 0.14, 0.12, FM.board, 0.02); fBase.rotation.x = -Math.PI / 2; fBase.position.y = 0.07; farm.add(fBase);
   const grass = new THREE.Mesh(roundedPlane(3.7, 2.4, 0.09), FM.grass); grass.rotation.x = -Math.PI / 2; grass.position.y = G + 0.001; farm.add(grass);
   const path = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 1.0), FM.path); path.rotation.x = -Math.PI / 2; path.position.set(-1.3, G + 0.003, 0.72); farm.add(path);
 
-  // ── pondok (stilted hut) with a solar roof ──
   const hut = new THREE.Group(); hut.position.set(-1.3, G, -0.45); farm.add(hut);
   for (const [x, z] of [[-0.5, -0.38], [0.5, -0.38], [-0.5, 0.38], [0.5, 0.38]]) box(0.06, 0.9, 0.06, FM.plankDark, x, 0.45, z, hut);
-  box(1.08, 0.04, 0.84, FM.plank, 0, 0.14, 0, hut); // raised floor
-  box(0.3, 0.03, 0.1, FM.plankDark, 0, 0.06, 0.48, hut); box(0.3, 0.03, 0.1, FM.plankDark, 0, 0.1, 0.44, hut); // steps
-  box(1.0, 0.72, 0.03, FM.plank, 0, 0.52, -0.39, hut); // back wall
-  box(0.03, 0.72, 0.78, FM.plank, -0.51, 0.52, 0, hut); // left wall
-  box(0.03, 0.72, 0.78, FM.plank, 0.51, 0.52, 0, hut); // right wall
-  box(0.012, 0.2, 0.26, M.black, 0.528, 0.6, 0.05, hut); // window
-  box(1.0, 0.22, 0.03, FM.plank, 0, 0.27, 0.39, hut); // low front rail, so the inside stays visible
-  for (let i = 0; i < 9; i++) box(0.004, 0.72, 0.03, FM.plankDark, -0.48 + i * 0.12, 0.52, -0.372, hut); // plank seams
-  // gable roof: two zinc slopes, the front one carries the solar panel
+  box(1.08, 0.04, 0.84, FM.plank, 0, 0.14, 0, hut);
+  box(0.3, 0.03, 0.1, FM.plankDark, 0, 0.06, 0.48, hut); box(0.3, 0.03, 0.1, FM.plankDark, 0, 0.1, 0.44, hut);
+  box(1.0, 0.72, 0.03, FM.plank, 0, 0.52, -0.39, hut);
+  box(0.03, 0.72, 0.78, FM.plank, -0.51, 0.52, 0, hut);
+  box(0.03, 0.72, 0.78, FM.plank, 0.51, 0.52, 0, hut);
+  box(0.012, 0.2, 0.26, M.black, 0.528, 0.6, 0.05, hut);
+  box(1.0, 0.22, 0.03, FM.plank, 0, 0.27, 0.39, hut);
+  for (let i = 0; i < 9; i++) box(0.004, 0.72, 0.03, FM.plankDark, -0.48 + i * 0.12, 0.52, -0.372, hut);
   const roofA = 0.42, slopeL = 0.62;
   for (const side of [-1, 1]) {
     const r = box(1.24, 0.025, slopeL, FM.zinc, 0, 0.88 + Math.sin(roofA) * slopeL / 2, side * Math.cos(roofA) * slopeL / 2, hut);
     r.rotation.x = side * roofA;
   }
-  box(1.24, 0.04, 0.04, FM.zinc, 0, 0.88 + Math.sin(roofA) * slopeL, 0, hut); // ridge cap
+  box(1.24, 0.04, 0.04, FM.zinc, 0, 0.88 + Math.sin(roofA) * slopeL, 0, hut);
   const solar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.03, 0.46), [M.aluDark, M.aluDark, new THREE.MeshStandardMaterial({ map: canvasTex(solarCanvas()), roughness: 0.15, metalness: 0.5, envMapIntensity: 1.3 }), M.aluDark, M.aluDark, M.aluDark]);
   solar.position.set(0, 0.88 + Math.sin(roofA) * slopeL / 2 + 0.035, Math.cos(roofA) * slopeL / 2 + 0.012); solar.rotation.x = roofA; hut.add(solar);
-  wire([[0.45, 1.05, 0.42], [0.53, 0.95, 0.42], [0.53, 0.75, 0.4], [0.4, 0.62, -0.3]], 0.008, 0xb22222, hut); // panel lead into the hut
-  // inside: control box with the main ESP32, charge controller, 12 V battery
+  wire([[0.45, 1.05, 0.42], [0.53, 0.95, 0.42], [0.53, 0.75, 0.4], [0.4, 0.62, -0.3]], 0.008, 0xb22222, hut);
   const ctrl = new THREE.Group(); ctrl.position.set(-0.15, 0.55, -0.35); hut.add(ctrl);
   box(0.36, 0.28, 0.06, FM.grey, 0, 0, 0, ctrl);
   box(0.32, 0.24, 0.004, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.05 }), 0, 0, 0.033, ctrl);
-  box(0.16, 0.1, 0.01, M.pcb, -0.06, 0.04, 0.03, ctrl); // ESP32 dev board
-  box(0.07, 0.006, 0.05, M.alu, -0.08, 0.04, 0.036, ctrl).rotation.x = Math.PI / 2; // RF can
-  box(0.1, 0.08, 0.012, FM.blueBoard, 0.1, -0.06, 0.03, ctrl); // relay module (pump)
+  box(0.16, 0.1, 0.01, M.pcb, -0.06, 0.04, 0.03, ctrl);
+  box(0.07, 0.006, 0.05, M.alu, -0.08, 0.04, 0.036, ctrl).rotation.x = Math.PI / 2;
+  box(0.1, 0.08, 0.012, FM.blueBoard, 0.1, -0.06, 0.03, ctrl);
   const espLedMat = new THREE.MeshStandardMaterial({ color: 0x3aa0ff, emissive: 0x3aa0ff, emissiveIntensity: 3 });
   box(0.014, 0.014, 0.01, espLedMat, 0.01, 0.07, 0.037, ctrl);
   const relayLedMat = new THREE.MeshStandardMaterial({ color: 0xff3a2a, emissive: 0xff3a2a, emissiveIntensity: 0 });
   box(0.012, 0.012, 0.01, relayLedMat, 0.13, -0.03, 0.038, ctrl);
   anchor('sw', ctrl, 0, 0.16, 0.04);
-  const cc = new THREE.Group(); cc.position.set(0.25, 0.55, -0.35); hut.add(cc); // solar charge controller
+  const cc = new THREE.Group(); cc.position.set(0.25, 0.55, -0.35); hut.add(cc);
   box(0.16, 0.2, 0.05, new THREE.MeshStandardMaterial({ color: 0x1d4f8f, roughness: 0.5 }), 0, 0, 0, cc);
   box(0.09, 0.04, 0.005, new THREE.MeshBasicMaterial({ color: 0x6dffb0, toneMapped: false }), 0, 0.04, 0.027, cc);
   const batt = new THREE.Group(); batt.position.set(0.25, 0.22, -0.2); hut.add(batt);
@@ -755,7 +699,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   cyl(0.018, 0.03, new THREE.MeshStandardMaterial({ color: 0xc0392b }), -0.08, 0.09, 0, batt); cyl(0.018, 0.03, M.black, 0.08, 0.09, 0, batt);
   wire([[0.17, 0.32, -0.2], [0.2, 0.42, -0.3], [0.25, 0.45, -0.33]], 0.007, 0xb22222, hut);
   wire([[0.17, 0.5, -0.33], [0.05, 0.5, -0.33], [0.03, 0.5, -0.33]], 0.007, 0x111111, hut);
-  // CCTV bullet camera on the front-right corner post, aimed at the beds
   const cctv = new THREE.Group(); cctv.position.set(0.56, 0.82, 0.4); hut.add(cctv);
   box(0.03, 0.03, 0.08, FM.pvc, 0, 0, -0.02, cctv);
   const cBody = new THREE.Group(); cBody.position.set(0.04, -0.04, 0.04); cBody.rotation.set(-0.35, 0.9, 0); cctv.add(cBody);
@@ -763,7 +706,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const shade = box(0.11, 0.01, 0.26, FM.pvc, 0, 0.05, 0.01, cBody);
   const cl = cyl(0.03, 0.01, M.lens, 0, 0, 0.112, cBody, 16); cl.rotation.x = Math.PI / 2;
 
-  // ── LED status board on two posts in front of the pondok ──
   const ledCv = canvas(768, 384), ledG = ledCv.getContext('2d');
   const farmData = { soil: 44, hum: 72, temp: 32, tank: 70, pump: false, weather: 'SUNNY', soilF: 44, tankF: 70, humF: 72, pumpOn: false, rainF: 0, phase: 0 };
   drawLedBoard(ledG, farmData);
@@ -773,10 +715,9 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   for (const x of [-0.4, 0.4]) box(0.03, 0.62, 0.03, FM.grey, x, 0.31, 0, ledBoard);
   box(0.9, 0.47, 0.05, M.black, 0, 0.62, 0, ledBoard);
   const ledFace = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.43), ledMat); ledFace.position.set(0, 0.62, 0.026); ledBoard.add(ledFace);
-  box(0.9, 0.04, 0.08, FM.grey, 0, 0.865, 0.01, ledBoard); // sun hood
+  box(0.9, 0.04, 0.08, FM.grey, 0, 0.865, 0.01, ledBoard);
   { const pivot = new THREE.Group(); pivot.position.y = 0.62; pivot.rotation.x = -0.18; ledBoard.children.slice(2).forEach((c) => { c.position.y -= 0.62; pivot.add(c); }); ledBoard.add(pivot); }
 
-  // ── raised beds: soil, crops, soil probes, drip lines ──
   const plants = [];
   const BED_X = 0.35, BED_W = 1.8;
   const sprinkHeads = [], probeLeds = [], valveLeds = [];
@@ -796,17 +737,15 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
           const l = new THREE.Mesh(new THREE.IcosahedronGeometry(bi ? 0.05 : 0.06, 0), k % 2 ? FM.leaf : FM.leaf2);
           l.position.set(Math.cos(a) * 0.05, 0.1 + (k % 3) * 0.03, Math.sin(a) * 0.05); l.scale.set(1, bi ? 1.3 : 0.7, 1); p.add(l);
         }
-        if (bi) for (let k = 0; k < 3; k++) { // chillies
+        if (bi) for (let k = 0; k < 3; k++) {
           const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 3, 6), FM.chili);
           c.position.set(Math.cos(k * 2.1) * 0.06, 0.1, Math.sin(k * 2.1) * 0.06); c.rotation.z = 0.3; p.add(c);
         }
         plants.push(p);
       }
     }
-    // drip line along the bed, with emitters at each plant
     wire([[0.85, 0.15, 0], [-0.82, 0.15, 0]], 0.012, FM.pipe, bed);
     for (let i = 0; i < 6; i++) box(0.02, 0.02, 0.02, FM.pipe, -0.72 + i * 0.29 + 0.04, 0.15, 0, bed);
-    // capacitive soil probes, two per bed
     for (const px of [-0.45, 0.4]) {
       const pr = new THREE.Group(); pr.position.set(px, 0.13, bi ? -0.2 : 0.2); bed.add(pr);
       box(0.05, 0.2, 0.008, M.pcb, 0, 0.04, 0, pr);
@@ -815,31 +754,25 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       box(0.014, 0.014, 0.006, pl, 0, 0.155, 0.012, pr); probeLeds.push(pl);
       wire([[0, 0.17, 0], [0, 0.24, 0.02], [-0.3 - px * 0.2, 0.06, bi ? -0.27 : 0.27]], 0.006, 0x111111, pr);
     }
-    // solenoid valve where the feed enters this bed's drip line
     box(0.06, 0.05, 0.05, FM.grey, 0.87, 0.16, 0, bed);
     cyl(0.018, 0.045, M.black, 0.87, 0.205, 0, bed, 12);
     const vLed = new THREE.MeshStandardMaterial({ color: 0x4ab8ff, emissive: 0x4ab8ff, emissiveIntensity: 0 });
     box(0.012, 0.012, 0.006, vLed, 0.87, 0.17, 0.027, bed); valveLeds.push(vLed);
-    // micro-sprinklers on stakes, between plants
     for (const sx of [-0.575, 0.295]) {
       cyl(0.005, 0.22, FM.pipe, sx, 0.24, 0.04, bed, 6);
       cyl(0.016, 0.025, M.black, sx, 0.36, 0.04, bed, 10);
       cyl(0.006, 0.01, FM.blueBoard, sx, 0.377, 0.04, bed, 8);
       sprinkHeads.push(new THREE.Vector3(BED_X + sx, G + 0.38, bz + 0.04));
     }
-    // damp patches under each dripper (opacity follows soil moisture)
     for (let i = 0; i < 6; i++) { const w = new THREE.Mesh(new THREE.CircleGeometry(0.075, 18), wetMat); w.rotation.x = -Math.PI / 2; w.position.set(-0.68 + i * 0.29, 0.1312, 0); bed.add(w); }
   });
-  // sprinkler spray: each particle follows a short ballistic arc from its head
   const SPR_N = 120, sprayPos = new Float32Array(sprinkHeads.length * SPR_N * 3), spraySeed = [];
   { const r = rng(55); for (let i = 0; i < sprinkHeads.length * SPR_N; i++) spraySeed.push([r() * Math.PI * 2, 0.55 + r() * 0.45, 0.45 + r() * 0.45, r()]); }
   const sprayGeo = new THREE.BufferGeometry(); sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
   const sprayMat = new THREE.PointsMaterial({ color: 0xbfe9ff, size: 0.034, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
   const spray = new THREE.Points(sprayGeo, sprayMat); spray.frustumCulled = false; spray.visible = false; farm.add(spray);
-  // sensor bundle running along the ground to the pondok
   wire([[-0.6, G + 0.01, -0.02], [-0.75, G + 0.01, -0.05], [-1.0, G + 0.01, -0.1], [-1.15, G + 0.2, -0.2], [-1.2, G + 0.5, -0.75]], 0.012);
 
-  // ── water tank on a stand, ultrasonic level sensor on the lid, pump below ──
   const tankG = new THREE.Group(); tankG.position.set(1.52, G, -0.85); farm.add(tankG);
   for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) box(0.04, 0.42, 0.04, FM.plankDark, x, 0.21, z, tankG);
   box(0.5, 0.04, 0.5, FM.plank, 0, 0.44, 0, tankG);
@@ -847,10 +780,8 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   cyl(0.225, 0.03, FM.tankLid, 0, 0.975, 0, tankG, 32);
   for (const y of [0.5, 0.92]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.008, 6, 40), FM.tankLid); band.rotation.x = Math.PI / 2; band.position.y = y; tankG.add(band); }
   const tap = cyl(0.015, 0.08, M.alu, 0, 0.52, -0.24, tankG, 10); tap.rotation.x = Math.PI / 2;
-  // sight tube showing the water level
   box(0.04, 0.44, 0.01, new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.5 }), Math.sin(-0.6) * 0.222, 0.71, Math.cos(-0.6) * 0.222, tankG).rotation.y = -0.6;
   const waterLvl = box(0.03, 1, 0.012, FM.water, Math.sin(-0.6) * 0.224, 0.5, Math.cos(-0.6) * 0.224, tankG); waterLvl.rotation.y = -0.6;
-  // small LCD on the tank showing the level reading
   const tankLcdCv = canvas(256, 176), tankLcdG = tankLcdCv.getContext('2d');
   drawTankLcd(tankLcdG, 64, false);
   const tankLcdTex = canvasTex(tankLcdCv);
@@ -858,36 +789,31 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   box(0.25, 0.18, 0.025, M.black, 0, 0, 0, tankLcd);
   const tankLcdFace = new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.158), new THREE.MeshBasicMaterial({ map: tankLcdTex, toneMapped: false })); tankLcdFace.position.z = 0.0131; tankLcd.add(tankLcdFace);
   wire([[0.1, -0.09, 0], [0.12, -0.2, 0.02], [0.13, -0.33, 0.04]], 0.005, 0x111111, tankLcd);
-  // HC-SR04 style ultrasonic sensor
   const us = new THREE.Group(); us.position.set(0, 0.995, 0); tankG.add(us);
   box(0.2, 0.012, 0.09, FM.blueBoard, 0, 0.006, 0, us);
   for (const x of [-0.055, 0.055]) { cyl(0.034, 0.05, M.alu, x, 0.036, 0, us, 20); cyl(0.026, 0.002, M.black, x, 0.062, 0, us, 16); }
-  // pump
   const pump = new THREE.Group(); pump.position.set(1.52, G, -0.35); farm.add(pump);
   box(0.22, 0.03, 0.16, FM.grey, 0, 0.015, 0, pump);
   const motor = cyl(0.06, 0.16, new THREE.MeshStandardMaterial({ color: 0x2b5fa8, roughness: 0.4, metalness: 0.3 }), -0.03, 0.09, 0, pump, 20); motor.rotation.z = Math.PI / 2;
   cyl(0.05, 0.08, FM.grey, 0.08, 0.09, 0, pump, 16);
   const pumpLedMat = new THREE.MeshStandardMaterial({ color: 0x28c840, emissive: 0x28c840, emissiveIntensity: 0 });
   box(0.02, 0.012, 0.02, pumpLedMat, -0.03, 0.156, 0, pump);
-  // plumbing: tank -> pump -> manifold -> both drip lines
   wire([[1.52, G + 0.46, -0.85], [1.52, G + 0.3, -0.7], [1.6, G + 0.09, -0.5], [1.6, G + 0.09, -0.4]], 0.016, FM.pipe);
   const feed = new THREE.CatmullRomCurve3([[1.44, G + 0.09, -0.35], [1.3, G + 0.15, -0.35], [1.25, G + 0.15, -0.42], [1.25, G + 0.15, 0.42]].map((p) => new THREE.Vector3(...p)));
   farm.add(new THREE.Mesh(new THREE.TubeGeometry(feed, 48, 0.016, 8, false), FM.pipe));
   const drops = [];
   for (let i = 0; i < 6; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), FM.water); d.userData.o = i / 6; farm.add(d); drops.push(d); }
 
-  // ── humidity sensor (DHT22) on a post ──
   const dhtG = new THREE.Group(); dhtG.position.set(1.62, G, 0.5); farm.add(dhtG);
   box(0.025, 0.5, 0.025, FM.grey, 0, 0.25, 0, dhtG);
   box(0.09, 0.13, 0.04, M.white, 0, 0.5, 0.03, dhtG);
   for (let i = 0; i < 4; i++) box(0.07, 0.008, 0.004, M.black, 0, 0.46 + i * 0.025, 0.052, dhtG);
-  box(0.11, 0.02, 0.07, FM.grey, 0, 0.58, 0.03, dhtG); // rain hood
+  box(0.11, 0.02, 0.07, FM.grey, 0, 0.58, 0.03, dhtG);
 
-  // ── ESP32-CAM on a pole at the front corner, looking back over the beds ──
   const camPole = new THREE.Group(); camPole.position.set(1.62, G, 1.0); farm.add(camPole);
   box(0.025, 0.72, 0.025, FM.grey, 0, 0.36, 0, camPole);
   const camHead = new THREE.Group(); camHead.position.set(0, 0.74, 0); camHead.rotation.set(-0.45, -2.4, 0); camPole.add(camHead);
-  box(0.1, 0.14, 0.05, new THREE.MeshStandardMaterial({ color: 0xf0efe9, transparent: true, opacity: 0.55, roughness: 0.1 }), 0, 0, 0, camHead); // clear case
+  box(0.1, 0.14, 0.05, new THREE.MeshStandardMaterial({ color: 0xf0efe9, transparent: true, opacity: 0.55, roughness: 0.1 }), 0, 0, 0, camHead);
   box(0.08, 0.12, 0.008, M.pcb, 0, 0, -0.005, camHead);
   const ecl = cyl(0.016, 0.03, M.black, 0, 0.025, 0.03, camHead, 14); ecl.rotation.x = Math.PI / 2;
   const ecg = cyl(0.01, 0.004, M.lens, 0, 0.025, 0.046, camHead, 12); ecg.rotation.x = Math.PI / 2;
@@ -896,19 +822,17 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   wire([[1.62, G + 0.02, 1.0], [1.0, G + 0.01, 1.05], [-0.4, G + 0.01, 1.0], [-1.0, G + 0.01, 0.4], [-1.15, G + 0.2, -0.05]], 0.007);
   wire([[1.62, G + 0.02, 0.5], [1.4, G + 0.01, 0.0], [1.3, G + 0.01, -0.02], [-0.6, G + 0.01, -0.02]], 0.007);
 
-  // a little fence along the back edge
   for (let i = 0; i < 13; i++) box(0.03, 0.22, 0.03, FM.plankDark, -0.55 + i * 0.19, G + 0.11, -1.15);
   box(2.32, 0.025, 0.02, FM.plank, 0.59, G + 0.16, -1.15); box(2.32, 0.025, 0.02, FM.plank, 0.59, G + 0.07, -1.15);
 
-  // ── scattered detail: grass tufts, flowers, path stones ──
   {
     const r = rng(42);
     const blocked = (x, z) =>
-      (x > -0.6 && x < 1.3 && z > -0.78 && z < 0.78) ||   // beds
-      (x > -1.95 && x < -0.65 && z > -1.0 && z < 0.12) || // pondok
-      (x > -1.5 && x < -1.1 && z > 0.18 && z < 1.25) ||   // path
-      (x > -1.8 && x < -0.8 && z > 0.38 && z < 0.75) ||   // LED board
-      (x > 1.22 && x < 1.85 && z > -1.15 && z < -0.18) || // tank + pump
+      (x > -0.6 && x < 1.3 && z > -0.78 && z < 0.78) ||
+      (x > -1.95 && x < -0.65 && z > -1.0 && z < 0.12) ||
+      (x > -1.5 && x < -1.1 && z > 0.18 && z < 1.25) ||
+      (x > -1.8 && x < -0.8 && z > 0.38 && z < 0.75) ||
+      (x > 1.22 && x < 1.85 && z > -1.15 && z < -0.18) ||
       Math.hypot(x - 1.62, z - 0.5) < 0.08 || Math.hypot(x - 1.62, z - 1.0) < 0.08 || Math.hypot(x - 1.74, z + 0.08) < 0.12 || Math.hypot(x + 0.75, z - 1.0) < 0.3 || Math.hypot(x + 0.95, z - 0.15) < 0.12 || Math.hypot(x + 0.45, z + 0.95) < 0.17 || z < -1.08;
     const pts = [];
     while (pts.length < 420) { const x = -1.78 + r() * 3.56, z = -1.12 + r() * 2.27; if (!blocked(x, z)) pts.push([x, z]); }
@@ -927,29 +851,23 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     for (let i = 0; i < 22; i++) { const side = i % 2 ? -1 : 1; o.position.set(-1.3 + side * 0.2, G + 0.012, 0.25 + Math.floor(i / 2) * 0.09); o.rotation.set(r() * 3, r() * 3, r() * 3); o.scale.set(0.8 + r() * 0.6, 0.5 + r() * 0.3, 0.8 + r() * 0.6); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
     farm.add(stone);
   }
-  // signboard at the entrance
   const sign = new THREE.Group(); sign.position.set(-0.75, G, 1.0); sign.rotation.y = -0.25; farm.add(sign);
   for (const x of [-0.2, 0.2]) box(0.025, 0.36, 0.025, FM.plankDark, x, 0.18, -0.026, sign);
   box(0.52, 0.2, 0.025, FM.plankDark, 0, 0.27, 0, sign);
   const signFace = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.18), new THREE.MeshStandardMaterial({ map: canvasTex(signCanvas()), roughness: 0.85 })); signFace.position.set(0, 0.27, 0.0135); sign.add(signFace);
-  // brass plaque on the front edge of the base
   const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.08), new THREE.MeshStandardMaterial({ map: canvasTex(plaqueCanvas()), roughness: 0.3, metalness: 0.8, envMapIntensity: 1.2 }));
   plaque.position.set(0, 0.07, 1.252); farm.add(plaque);
-  // watering can by the steps
   const can2 = new THREE.Group(); can2.position.set(-0.95, G, 0.15); can2.rotation.y = 0.6; farm.add(can2);
   const canMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57, roughness: 0.4, metalness: 0.3 });
   cyl(0.06, 0.11, canMat, 0, 0.055, 0, can2, 18);
   const spout = cyl(0.008, 0.16, canMat, 0.08, 0.1, 0, can2, 8); spout.rotation.z = -0.9;
   const handle2 = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.007, 6, 16, Math.PI), canMat); handle2.position.set(-0.02, 0.11, 0); can2.add(handle2);
-  // fertiliser sack behind the beds
   const sack = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.26, 0.12, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 1 }));
   sack.position.set(-1.72, G + 0.12, 0.55); sack.rotation.set(-0.15, 0.3, 0.05); farm.add(sack);
   const sackBand = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.06), new THREE.MeshStandardMaterial({ color: 0x2f7d3a, roughness: 1 })); sackBand.position.set(0, 0.02, 0.061); sack.add(sackBand);
-  // hose coiled next to the pump
   for (let i = 0; i < 3; i++) { const hc = new THREE.Mesh(new THREE.TorusGeometry(0.075 - i * 0.004, 0.011, 8, 28), new THREE.MeshStandardMaterial({ color: 0x2f8f3f, roughness: 0.5 })); hc.rotation.x = Math.PI / 2; hc.position.set(1.74, G + 0.012 + i * 0.02, -0.08); farm.add(hc); }
 
-  // ── disease detection: one sick plant, the ESP32-CAM's scan cone, a 3D bounding box and a label ──
-  const sick = plants[16]; // front bed, third plant, back row
+  const sick = plants[16];
   const sickMat = new THREE.MeshStandardMaterial({ map: canvasTex(sickLeafCanvas()), roughness: 0.85, flatShading: true });
   const rotMat = new THREE.MeshStandardMaterial({ color: 0x4a2a12, roughness: 0.8 });
   sick.children.forEach((c, i) => {
@@ -959,7 +877,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   farm.updateMatrixWorld(true);
   const sickPos = farm.worldToLocal(sick.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, 0.1, 0));
   const camEye = new THREE.Vector3(1.62, G + 0.765, 1.0);
-  // scan cone (tip at the lens, base on the beds), drawn as a soft fill plus bright edges
   const coneGeo = new THREE.ConeGeometry(0.2, 1, 4, 1, true); coneGeo.rotateY(Math.PI / 4); coneGeo.translate(0, -0.5, 0);
   const scanFill = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x5fc4ff, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   const scanEdge = new THREE.LineSegments(new THREE.EdgesGeometry(coneGeo), new THREE.LineBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.7, toneMapped: false }));
@@ -968,7 +885,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     new THREE.Vector3(1.15, G + 0.15, -0.42), new THREE.Vector3(0.2, G + 0.15, -0.45), new THREE.Vector3(-0.45, G + 0.15, -0.38),
     new THREE.Vector3(-0.4, G + 0.15, 0.4), new THREE.Vector3(0.9, G + 0.15, 0.45), sickPos.clone(),
   ]);
-  // bounding box with corner ticks
   const bbox = new THREE.Group(); bbox.position.copy(sickPos).add(new THREE.Vector3(0, 0.02, 0)); bbox.visible = false; farm.add(bbox);
   const boxMat = new THREE.LineBasicMaterial({ color: 0xff3a2a, transparent: true, toneMapped: false });
   bbox.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.24, 0.26, 0.24)), boxMat));
@@ -980,7 +896,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const agroAlertTex = canvasTex(agroAlertCanvas());
   let agroSince = -1;
 
-  // ── weather station behind the beds: anemometer, wind vane, rain gauge ──
   const wx = new THREE.Group(); wx.position.set(-0.45, G, -0.95); farm.add(wx);
   box(0.03, 0.95, 0.03, FM.grey, 0, 0.475, 0, wx);
   const anemo = new THREE.Group(); anemo.position.y = 1.0; wx.add(anemo);
@@ -996,19 +911,18 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   box(0.24, 0.008, 0.008, M.black, 0.02, 0, 0, vane);
   const tail = box(0.004, 0.06, 0.08, M.black, -0.1, 0, 0, vane); tail.rotation.y = Math.PI / 2;
   const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.05, 4), M.black); arrowHead.rotation.z = -Math.PI / 2; arrowHead.position.x = 0.155; vane.add(arrowHead);
-  box(0.12, 0.01, 0.02, FM.grey, 0.06, 0.62, 0, wx); // gauge arm
+  box(0.12, 0.01, 0.02, FM.grey, 0.06, 0.62, 0, wx);
   const gauge = cyl(0.035, 0.1, new THREE.MeshStandardMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.6, roughness: 0.1 }), 0.12, 0.67, 0, wx, 16);
   const gaugeWater = cyl(0.03, 1, FM.water, 0.12, 0.625, 0, wx, 16); gaugeWater.scale.y = 0.01;
-  box(0.1, 0.14, 0.05, M.white, -0.05, 0.42, 0.03, wx); // logger box
+  box(0.1, 0.14, 0.05, M.white, -0.05, 0.42, 0.03, wx);
   const wxLedMat = new THREE.MeshStandardMaterial({ color: 0x28c840, emissive: 0x28c840, emissiveIntensity: 2 });
   box(0.012, 0.012, 0.006, wxLedMat, -0.05, 0.47, 0.056, wx);
   wire([[-0.45, G + 0.3, -0.92], [-0.5, G + 0.01, -0.85], [-0.75, G + 0.01, -0.8], [-0.95, G + 0.2, -0.75]], 0.006);
 
-  const leaves = plants; // sway in the loop
+  const leaves = plants;
   shadowy(farm);
   ledFace.castShadow = false;
 
-  /* ── mouse on a pad, mug on a coaster ───── */
   const mpad = new THREE.Mesh(new RoundedBoxGeometry(1.6, 0.03, 1.3, 2, 0.012), new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.95 }));
   mpad.position.set(5.6, 0.016, 1.4); mpad.rotation.y = -0.1; mpad.receiveShadow = true; scene.add(mpad);
   const mouseG = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.35, metalness: 0.3 }));
@@ -1020,12 +934,10 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const mugBot = new THREE.Mesh(new THREE.CircleGeometry(0.33, 32), mugMat); mugBot.rotation.x = Math.PI / 2; mugBot.position.y = 0.05; mug.add(mugBot);
   const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshStandardMaterial({ color: 0x2a160b, roughness: 0.15 })); coffee.rotation.x = -Math.PI / 2; coffee.position.y = 0.74; mug.add(coffee);
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 10, 24, Math.PI), mugMat); handle.position.set(0.36, 0.46, 0); handle.rotation.z = -Math.PI / 2; mug.add(handle);
-  // steam
   const steam = [];
   for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); st.userData.o = i / 4; mug.add(st); steam.push(st); }
   shadowy(mug); steam.forEach((st) => { st.castShadow = false; });
 
-  /* ── NFC reader + the child's card (Taska) ─ */
   const nfc = new THREE.Group(); nfc.position.set(7.2, 0, 2.4); nfc.rotation.y = -0.35; scene.add(nfc);
   const nfcBody = new THREE.Mesh(new RoundedBoxGeometry(1.15, 0.26, 1.4, 4, 0.08), M.white); nfcBody.position.y = 0.13; nfc.add(nfcBody);
   const nfcTop = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.21), new THREE.MeshStandardMaterial({ map: canvasTex(nfcTopCanvas()), roughness: 0.6 }));
@@ -1039,7 +951,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   nfc.add(tapCard);
   const rippleMat = new THREE.MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.34, 48), rippleMat); ripple.rotation.x = -Math.PI / 2; ripple.position.y = 0.27; nfc.add(ripple);
-  // attendance screen on a pod at the back of the reader, leaning back toward the parent
   const ciCv = canvas(640, 380), ciG = ciCv.getContext('2d');
   const ciState = { student: null, count: 14, n: 2 };
   drawCheckIn(ciG, ciState);
@@ -1053,7 +964,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   shadowy(nfc);
   cord([[7.0, 0.12, 1.75], [6.9, 0.04, 1.2], [6.6, 0.04, 0.6], [6.9, 0.04, 0.15]], 0.025, 0xe6e2d8);
 
-  /* ── receipt printer (Halfday Cafe) ──────── */
   const printer = new THREE.Group(); printer.position.set(7.45, 0, -0.35); printer.rotation.y = -0.4; scene.add(printer);
   const prBody = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.62, 1.1, 4, 0.1), M.plastic); prBody.position.y = 0.31; printer.add(prBody);
   const slot = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.02, 0.07), M.black); slot.position.set(0, 0.625, -0.2); printer.add(slot);
@@ -1065,10 +975,8 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   paper.position.set(0, 0.63, -0.2); paper.rotation.x = -0.28; printer.add(paper);
   shadowy(printer);
 
-  /* ── desk lamp, back left: the warm key light ── */
   const lamp = new THREE.Group(); lamp.position.set(-7.7, 0, -2.9); scene.add(lamp);
   const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.12, 32), M.black); lBase.position.y = 0.06; lamp.add(lBase);
-  // arm: base -> elbow -> head, each segment a rod between two joints (lamp-local)
   const J = [new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0.3, 3.7, 0.2), new THREE.Vector3(1.5, 4.5, 1.0)];
   const rod = (a, b) => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, a.distanceTo(b), 10), M.black);
@@ -1077,7 +985,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   };
   rod(J[0], J[1]); rod(J[1], J[2]);
   for (const j of J.slice(1)) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), M.black); k.position.copy(j); lamp.add(k); }
-  // head: an open cone pointing from the last joint at the middle of the desk
   const aim = new THREE.Vector3(7.7, -0.2, 3.7).sub(J[2]).normalize();
   const head = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.85, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide }));
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aim.clone().negate());
@@ -1091,7 +998,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0004; spot.shadow.radius = 4;
   scene.add(spot, spot.target);
 
-  /* ── trophy, books, certificates on the wall ── */
   const trophy = new THREE.Group(); trophy.position.set(7.5, 0, -3.1); scene.add(trophy);
   const tBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.7), M.black); tBase.position.y = 0.15; trophy.add(tBase);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.14), M.gold); plate.position.set(0, 0.15, 0.351); trophy.add(plate);
@@ -1118,20 +1024,16 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     certM.position.set(x, 4.6, -4.105); scene.add(certM);
   });
 
-  // fill + rim, so the dark side still reads
   scene.add(new THREE.HemisphereLight(0x9fb4d8, 0x1a120c, 0.35));
   const rimL = new THREE.PointLight(0xff5a1f, 18, 18, 2); rimL.position.set(6, 4, -3.5); scene.add(rimL);
 
-  /* ── screen content ────────────────────── */
   const TEX = {};
-  // crop: [x, y, w, h] in image pixels; the texture covers the screen from the top of the crop
   function img(key, src, crop) {
     const t = loader.load(src, () => fitAll());
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
     TEX[key] = { t, crop };
   }
   function cnv(key, cv) { TEX[key] = { t: canvasTex(cv) }; }
-  // fit a texture to a screen's aspect (cover, anchored to the top like a scrolled page)
   function fit(entry, aspect) {
     const im = entry.t.image; if (!im || !im.width) return;
     const W = im.width, H = im.height;
@@ -1139,8 +1041,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     if (w / h > aspect) { const nw = h * aspect; x += (w - nw) / 2; w = nw; } else { h = w / aspect; }
     entry.t.repeat.set(w / W, h / H); entry.t.offset.set(x / W, 1 - (y + h) / H);
   }
-  // Desktop pages (wide screens): show the whole page width, top first, and fill any space below
-  // with the page's own background colour instead of cropping the sides.
   const LB = {};
   function texFor(key, s) {
     const e = TEX[key], im = e.t.image;
@@ -1179,7 +1079,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   cnv('agro-dash', appCanvas(1600, 900, { app: 'AgroEzuran', sub: 'FARM DASHBOARD · 3 NODES', accent: '#2f7d3a', listTitle: 'Alerts',
     stats: [['Soil avg', '41.8%'], ['Rain chance', '72%', 1], ['Water saved', '34%'], ['Leaf health', '2 alerts', 1]],
     rows: [['Bed 3 · blight detected by ESP32-CAM', '94% · 08:12', 1], ['Irrigation held: rain expected', '72%'], ['Node 02 battery', '81%']] }));
-  img('dapur-phone', W + 'dapur-kayu-mak/screen.png'); // home screen from the Dapur Kayu Mak UI prototype (mobile, 390)
+  img('dapur-phone', W + 'dapur-kayu-mak/screen.png');
   cnv('dapur-admin', appCanvas(1600, 1000, { app: 'Dapur Kayu Mak', sub: 'KITCHEN ORDERS', accent: '#7a4a2a', listTitle: 'Incoming',
     stats: [['Orders today', '42'], ['Paid by QR', '100%', 1], ['Revenue', 'RM 1.2k']],
     rows: [['#1042 · Nasi lemak ×2, kuih ×6', 'PAID', 1], ['#1041 · Mee goreng ×3', 'COOKING'], ['#1040 · Teh tarik ×4', 'DONE']] }));
@@ -1197,14 +1097,9 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     stats: [['Items', '3'], ['Total', 'RM 27.50', 1], ['Table', '4']],
     rows: [['Iced latte', 'RM 11.00'], ['Croffle', 'RM 9.50'], ['Americano', 'RM 7.00'], ['Sent to printer', 'PRINTING', 1]] }));
 
-  /* ════════════════════════════════════════
-     SCROLL CHOREOGRAPHY
-     Each section names the device to look at and what every screen shows.
-     ════════════════════════════════════════ */
   const DEV = ['laptop', 'monitor', 'tablet', 'phone'];
   const v = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion();
   scene.updateMatrixWorld(true);
-  // camera in front of a screen: dist away along its normal, turned by yaw / pitch, looking at it
   function view(mesh, dist, yaw = 0, pitch = 0.12, lift = 0) {
     mesh.getWorldPosition(v); mesh.getWorldQuaternion(q);
     n.set(0, 0, 1).applyQuaternion(q);
@@ -1212,7 +1107,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     n.y += pitch; n.normalize();
     return { c: [v.x + n.x * dist, v.y + n.y * dist, v.z + n.z * dist], t: [v.x, v.y + lift, v.z] };
   }
-  // laptop screen pose when open (the lid is set open while we measure)
   lid.rotation.x = -0.3; scene.updateMatrixWorld(true);
   const objAt = (o, dy = 0) => { o.getWorldPosition(v); return [v.x, v.y + dy, v.z]; };
 
@@ -1234,7 +1128,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     record:  { ...base, c: [0.2, 17, 7.5], t: [0.0, 0.0, 0.0], ox: 0, scr: { laptop: 'code', monitor: 'oee-tv', tablet: 'rotee-tab', phone: 'agro-phone' } },
     contact: { ...base, c: [10.5, 9.5, 15.5], t: [1.5, 0.6, 0.2], focus: 3, ox: 0.3, pow: 0.6, scr: { laptop: 'code', monitor: 'oee-tv', tablet: 'oee-tab', phone: 'contact' } },
   };
-  // the agro camera looks at the plant and the node; tie it to their real position
   S.probe.t = objAt(farm, 0.45);
   S.nfc.t = objAt(nfc, 0.3); S.printer.t = objAt(printer, 0.7);
   const off = (t, d) => t.map((x, i) => x + d[i]);
@@ -1246,7 +1139,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const stateFor = (name) => {
     const s = S[name] || S.hero;
     if (!mobile) return s;
-    // phones: pull back so the device fits a tall screen, and keep it centred
     const c = s.c.map((x, i) => s.t[i] + (x - s.t[i]) * 1.55);
     return { ...s, c, ox: 0 };
   };
@@ -1271,7 +1163,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     const last = stateFor(secs[secs.length - 1].dataset.state);
     return blend(last, last, 0);
   }
-  // the section the middle of the screen is in decides what the screens show
   function activeAt(y) {
     const mid = y + innerHeight * 0.55;
     let k = 0; for (let i = 0; i < secs.length; i++) if (tops[i] <= mid) k = i;
@@ -1290,7 +1181,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     }
   }
 
-  /* ── callouts (same column layout as before, pinned to desk objects) ── */
   const coWrap = document.getElementById('callouts');
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'co-svg'); coWrap.appendChild(svg);
@@ -1304,7 +1194,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   });
   const v3 = new THREE.Vector3();
 
-  /* ── post-processing ─────────────────────── */
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.5, 0.92);
@@ -1322,7 +1211,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   }
   addEventListener('resize', resize); addEventListener('load', measure); resize();
 
-  /* ── loop ───────────────────────────────── */
   const clock = new THREE.Clock();
   const look = new THREE.Vector3();
   let tapT = 0, printT = 0, lastActive = null;
@@ -1340,7 +1228,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     const act = activeAt(scrollY);
     if (act !== lastActive) { lastActive = act; setScreens(act); }
 
-    // laptop lid opens, screens wake
     lid.rotation.x = lerp(Math.PI / 2 - 0.02, -0.3, smooth(cur.lid));
     DEV.forEach((d, i) => {
       const s = screens[d];
@@ -1350,7 +1237,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       if (d === 'laptop') menuMat.color.setScalar(b);
     });
 
-    // camera with a slow breath and a little mouse parallax
     mouse.sx = lerp(mouse.sx, mouse.x, 0.05); mouse.sy = lerp(mouse.sy, mouse.y, 0.05);
     const par = mobile ? 0 : 0.6 * motion;
     camera.position.set(cur.c[0] + mouse.sx * par + Math.sin(t * 0.3) * 0.08 * motion, cur.c[1] - mouse.sy * par * 0.6 + Math.sin(t * 0.4) * 0.05 * motion, cur.c[2]);
@@ -1359,21 +1245,16 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     const w = innerWidth, h = innerHeight;
     if (Math.abs(cur.ox) > 0.002) camera.setViewOffset(w, h, -cur.ox * w, 0, w, h); else camera.clearViewOffset();
 
-    // steam off the coffee
     steam.forEach((st) => { const p = (t * 0.35 + st.userData.o) % 1; st.position.set(Math.sin(t + st.userData.o * 6) * 0.08, 0.8 + p * 0.9, 0); st.scale.setScalar(0.6 + p * 1.4); st.material.opacity = REDUCE ? 0 : 0.045 * Math.sin(p * Math.PI); });
-    // ESP32 blinks, leaves sway
     espLedMat.emissiveIntensity = (REDUCE || Math.floor(t * 2) % 2) ? 3 : 0.2;
     leaves.forEach((l, i) => { l.rotation.z = Math.sin(t * 0.8 + i) * 0.04 * motion; });
-    // farm: weather (shown on the LED board only) and a closed irrigation loop driven by the soil probes
     {
       const agro = act.act === 'agro';
       if (agro && agroSince < 0) { agroSince = t; farmData.soilF = 37; farmData.wx0 = t; } else if (!agro) agroSince = -1;
       const D = Math.min(dt, 0.1);
-      // weather (40 s): sunny → cloudy → rain → cloudy → sunny; opening the section starts it sunny
       const wt = REDUCE ? 0 : (t - (farmData.wx0 || 0)) % 40;
       const raining = wt >= 27 && wt < 35, cloudy = (wt >= 23 && wt < 27) || (wt >= 35 && wt < 38);
       farmData.weather = raining ? 'RAIN' : cloudy ? 'CLOUDY' : 'SUNNY';
-      // pump control with hysteresis: on below 35 %, off at 60 %, never in rain or with an empty tank
       if (raining || farmData.tankF < 8) farmData.pumpOn = false;
       else if (farmData.soilF < 35) farmData.pumpOn = true;
       else if (farmData.soilF >= 60) farmData.pumpOn = false;
@@ -1387,11 +1268,9 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       farmData.soil = Math.round(farmData.soilF); farmData.tank = Math.round(farmData.tankF); farmData.hum = Math.round(farmData.humF);
       farmData.temp = raining ? 26 : cloudy ? 29 : 32;
       farmData.phase = Math.floor(t * 4) % 3;
-      // weather station
       anemo.rotation.y -= D * (REDUCE ? 0 : raining ? 12 : cloudy ? 8 : 3);
       vane.rotation.y = 0.6 + Math.sin(t * 0.4) * 0.3 + (cloudy || raining ? 1.2 : 0);
       gaugeWater.scale.y = Math.max(0.01, 0.08 * farmData.rainF); gaugeWater.position.y = 0.625 + gaugeWater.scale.y / 2;
-      // what the water does: spray, damp soil, tank level, flow in the feed pipe
       const wet = Math.min(1, Math.max(0, (farmData.soilF - 30) / 35));
       FM.soilT.color.setScalar(1.15 - wet * 0.5); FM.soilT.roughness = 1 - wet * 0.45;
       wetMat.opacity = wet * 0.6;
@@ -1413,7 +1292,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       motor.rotation.x = pumping ? t * 20 : 0;
       drops.forEach((d) => { d.visible = pumping; d.position.copy(feed.getPointAt(((t * 0.35) + d.userData.o) % 1)); });
       camLedMat.emissiveIntensity = Math.floor(t * 1.5) % 2 ? 2 : 0.3;
-      // disease detection cycle (8 s): sweep both beds, lock on the sick plant, alert, then reset
       const cyc = agro ? (REDUCE ? 5 : (t - agroSince) % 8) : -1;
       const sweeping = cyc >= 0 && cyc < 3.2, locked = cyc >= 3.2 && cyc < 7.6;
       scan.visible = sweeping || locked;
@@ -1432,7 +1310,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       }
       farmData.alert = locked; farmData.flash = Math.floor(t * 3) % 2 === 0;
       if (locked) camLedMat.emissiveIntensity = 3;
-      // the phone on the desk gets the push notification
       { const P = screens.phone; if (P.key === 'agro-phone') { const want = locked ? agroAlertTex : texFor(P.key, P); if (P.mat.map !== want) { P.mat.map = want; P.mat.needsUpdate = true; if (locked) P.flash = 1; } } }
       const key = [farmData.weather, farmData.soil, farmData.hum, farmData.tank, pumping, locked, farmData.flash, pumping && farmData.phase].join('|');
       if (key !== ledMat.userData.k) { ledMat.userData.k = key; farmData.pump = pumping; drawLedBoard(ledG, farmData); ledTex.needsUpdate = true; }
@@ -1440,7 +1317,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       if (tk !== tankLcdTex.userData.k) { tankLcdTex.userData.k = tk; drawTankLcd(tankLcdG, farmData.tank, pumping); tankLcdTex.needsUpdate = true; }
     }
 
-    // Taska: the card taps the reader, the LED goes green
     const tapping = act.act === 'nfc' && !REDUCE;
     if (tapping) tapT += dt;
     const c = tapT % 3.2;
@@ -1460,7 +1336,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       if (k !== ciTex.userData.k) { ciTex.userData.k = k; drawCheckIn(ciG, st); ciTex.needsUpdate = true; }
     }
 
-    // Halfday: the printer prints when its section is up
     const printing = act.act === 'printer';
     printT = printing ? (printT + dt) % 5 : 0;
     const pp = REDUCE ? 1 : printing ? smooth(printT / 3) : 0.35;
@@ -1468,7 +1343,6 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     rTex.repeat.set(1, Math.max(0.001, pp)); rTex.offset.set(0, 1 - pp);
     prLedMat.emissiveIntensity = printing && printT < 3 ? (Math.floor(t * 6) % 2 ? 3 : 0.4) : 1;
 
-    // callouts
     if (!mobile) {
       scene.updateMatrixWorld();
       const vis = smooth((cur.lb - 0.55) / 0.4);

@@ -9,16 +9,11 @@ import { startDesk } from './desk.js';
 import { startLab } from './lab.js';
 import { startWorld } from './world.js';
 
-/* ════════════════════════════════════════════════════════════
-   KI-01 — a circuit board that is also a résumé.
-   Everything is built from primitives in code: no 3D model files.
-   ════════════════════════════════════════════════════════════ */
-
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const COL = {
   bg: 0x0b0c0a,
-  mask: 0x10150f,     // black-green solder mask
+  mask: 0x10150f,
   mask2: 0x161c15,
   gold: 0xd4a548,
   copper: 0x8a5a2b,
@@ -27,7 +22,6 @@ const COL = {
   signal: 0xff5a1f,
 };
 
-/* Résumé facts pinned to the desk (dtag) or, in the old PCB scenes, to board parts (tag). */
 const CALLOUTS = [
   { id: 'shield', dtag: 'LAPTOP · Work', tag: 'U1 · Main processor', text: 'Software Engineer Trainee, Lam Soon Edible Oils. Systems for 3 departments, 100+ users.' },
   { id: 'die',    dtag: 'LAPTOP · Stack', tag: 'U1 · Core',           text: 'Flutter, Next.js, TypeScript, SQL Server, Supabase / PostgreSQL.' },
@@ -38,7 +32,6 @@ const CALLOUTS = [
   { id: 'usb',    dtag: 'PHONE · Contact', tag: 'USB1 · Port',         text: 'ikmal03411@gmail.com · willing to relocate' },
 ];
 
-/* ── small helpers ─────────────────────────────────────────── */
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
@@ -51,7 +44,6 @@ function mulberry32(a) {
   };
 }
 
-/* ── boot sequence ─────────────────────────────────────────── */
 function boot() {
   const el = document.getElementById('boot');
   const log = document.getElementById('bootLog');
@@ -72,18 +64,16 @@ function boot() {
   setTimeout(() => el.remove(), 1900);
 }
 
-/* ── page bits that don't need WebGL ───────────────────────── */
 function pageBits() {
   const clock = document.getElementById('clock');
   const tick = () => {
     try {
       const t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
       clock.textContent = `Johor ${t} MYT`;
-    } catch (e) { /* ignore */ }
+    } catch (e) {  }
   };
   tick(); setInterval(tick, 30000);
 
-  // Hero role: types out, holds, erases, next — a nod to the old site.
   const roleEl = document.getElementById('heroRole');
   const ROLES = ['IoT Developer', 'Full-Stack Developer', 'Mobile Developer', 'Problem Solver'];
   if (roleEl && !REDUCE) {
@@ -107,16 +97,12 @@ function pageBits() {
     setTimeout(() => { copy.textContent = 'Copy address'; }, 1800);
   });
 
-  // List version of the callouts for phones / no-WebGL.
   const list = document.getElementById('buildList');
   const desk = !['pcb', 'lab', 'world'].includes(new URLSearchParams(location.search).get('scene'));
   list.innerHTML = CALLOUTS.map((c) => `<li><span class="mono">${desk ? c.dtag : c.tag}</span>${c.text}</li>`).join('');
 }
 
-/* ════════════════════════════════════════════════════════════
-   TEXTURES (drawn on canvas)
-   ════════════════════════════════════════════════════════════ */
-const BW = 7, BD = 4.4; // board width (x) and depth (z)
+const BW = 7, BD = 4.4;
 
 function boardTexture() {
   const W = 2048, H = Math.round(W * BD / BW);
@@ -126,7 +112,6 @@ function boardTexture() {
   const pz = (z) => (z + BD / 2) / BD * H;
   const rnd = mulberry32(11);
 
-  // decorative copper traces, 0° / 45° / 90° only, like a real layout
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (let i = 0; i < 90; i++) {
     let x = -3.2 + rnd() * 6.4, z = -1.95 + rnd() * 3.9;
@@ -144,22 +129,18 @@ function boardTexture() {
       g.lineTo(px(x), pz(z));
     }
     g.stroke();
-    // via
     g.fillStyle = '#c99a3f'; g.beginPath(); g.arc(px(x), pz(z), 8, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#0c100b'; g.beginPath(); g.arc(px(x), pz(z), 3.5, 0, Math.PI * 2); g.fill();
   }
 
-  // silkscreen outline
   g.strokeStyle = 'rgba(233,228,214,0.8)'; g.lineWidth = 3;
   g.strokeRect(px(-3.4), pz(-2.1), px(3.4) - px(-3.4), pz(2.1) - pz(-2.1));
 
-  // mounting holes
   for (const [x, z] of [[-3.15, -1.85], [3.15, -1.85], [-3.15, 1.85], [3.15, 1.85]]) {
     g.fillStyle = '#d4a548'; g.beginPath(); g.arc(px(x), pz(z), 30, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#050605'; g.beginPath(); g.arc(px(x), pz(z), 17, 0, Math.PI * 2); g.fill();
   }
 
-  // labels
   g.fillStyle = 'rgba(233,228,214,0.9)';
   g.font = '600 34px "IBM Plex Mono", monospace';
   g.fillText('KI-01  REV 2026.11', px(-2.9), pz(2.02));
@@ -184,7 +165,6 @@ function moduleTexture() {
   const W = 512, H = Math.round(512 * 2.3 / 1.8);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
-  // meander antenna in the top strip
   g.strokeStyle = '#d4a548'; g.lineWidth = 10; g.lineJoin = 'miter';
   g.beginPath();
   let x = 40, y = 40; g.moveTo(x, y + 90);
@@ -195,7 +175,6 @@ function moduleTexture() {
   g.fillStyle = 'rgba(233,228,214,0.85)';
   g.font = '500 22px "IBM Plex Mono", monospace';
   g.fillText('ANT1', 440, 60);
-  // castellated pads along both edges
   g.fillStyle = '#d4a548';
   for (let i = 0; i < 14; i++) { g.fillRect(0, 200 + i * 30, 16, 16); g.fillRect(W - 16, 200 + i * 30, 16, 16); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
@@ -251,7 +230,6 @@ function receiptCanvas() {
   return cv;
 }
 
-// A child's NFC card for the Taska tap animation.
 function nfcCardCanvas() {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 322;
   const g = cv.getContext('2d');
@@ -261,13 +239,11 @@ function nfcCardCanvas() {
   g.fillStyle = '#1b1b1b'; g.font = '500 22px "IBM Plex Mono", monospace'; g.fillText('STUDENT CARD', 24, 110);
   g.font = '700 54px "Archivo", sans-serif'; g.fillText('ID 0412', 24, 186);
   g.font = '500 18px "IBM Plex Mono", monospace'; g.fillStyle = '#6e6a61'; g.fillText('TAP TO CHECK IN / OUT', 24, 286);
-  // contactless symbol
   g.strokeStyle = '#1b1b1b'; g.lineWidth = 7; g.lineCap = 'round';
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(380, 170, 30 + i * 26, -0.6, 0.6); g.stroke(); }
   return cv;
 }
 
-// A leaf with a diseased patch, for the ESP32-CAM detection animation.
 function leafCanvas() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 384;
   const g = cv.getContext('2d');
@@ -280,7 +256,6 @@ function leafCanvas() {
     g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(170, y - 20, 230, y - 55); g.stroke();
     g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(86, y - 20, 26, y - 55); g.stroke();
   }
-  // blight lesions: brown spots with yellow halos
   for (const [x, y, r] of [[160, 150, 22], [182, 128, 12], [146, 176, 10], [170, 188, 8]]) {
     g.fillStyle = 'rgba(226,196,70,.75)'; g.beginPath(); g.arc(x, y, r + 7, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#5a3a1c'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
@@ -301,7 +276,6 @@ function drawOLED(cv, n, phase) {
   g.fillText(o[0], 24, 112); g.fillText(o[1], 24, 152);
   g.font = '500 22px "IBM Plex Mono", monospace';
   g.fillStyle = '#9c9482'; g.fillText(`${o[2]} · DUITNOW QR`, 24, 196);
-  // progress bar
   g.strokeStyle = '#f3e7cf'; g.lineWidth = 2; g.strokeRect(24, 228, 464, 30);
   g.fillStyle = phase >= 1 ? '#ff5a1f' : '#f3e7cf';
   g.fillRect(28, 232, 456 * Math.min(1, phase), 22);
@@ -309,9 +283,6 @@ function drawOLED(cv, n, phase) {
   if (phase >= 1) g.fillText('DIBAYAR', 36, 250);
 }
 
-/* ════════════════════════════════════════════════════════════
-   SCENE
-   ════════════════════════════════════════════════════════════ */
 async function start() {
   const canvas = document.getElementById('scene');
   let renderer;
@@ -322,7 +293,7 @@ async function start() {
     return;
   }
 
-  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) { /* draw with fallback */ }
+  try { await Promise.all([document.fonts.load('600 34px "IBM Plex Mono"'), document.fonts.load('800 96px "Archivo"')]); } catch (e) {  }
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -338,16 +309,13 @@ async function start() {
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 
-  // lights
   const key = new THREE.DirectionalLight(0xfff3e0, 1.1); key.position.set(5, 9, 6); scene.add(key);
   const rim = new THREE.PointLight(COL.signal, 7, 16, 2); rim.position.set(-6, 3, -5); scene.add(rim);
   scene.add(new THREE.AmbientLight(0xffffff, 0.15));
 
-  // ground glow: a faint grid far below to give depth
   const grid = new THREE.GridHelper(60, 60, 0x2a2b26, 0x1a1b18);
   grid.position.y = -2.2; scene.add(grid);
 
-  /* ── materials ─────────────────────────── */
   const M = {
     mask: new THREE.MeshStandardMaterial({ color: COL.mask, roughness: 0.55, metalness: 0.15 }),
     mask2: new THREE.MeshStandardMaterial({ color: COL.mask2, roughness: 0.5, metalness: 0.15 }),
@@ -360,8 +328,8 @@ async function start() {
   };
 
   const board = new THREE.Group(); scene.add(board);
-  const parts = [];      // { obj, base, lift, slide, delay, tilt }
-  const anchors = {};    // id -> Object3D for callouts
+  const parts = [];
+  const anchors = {};
   const addPart = (obj, lift, opts = {}) => {
     board.add(obj);
     parts.push({ obj, base: obj.position.clone(), baseRot: obj.rotation.clone(), lift, slide: opts.slide || null, delay: opts.delay ?? 0, tilt: opts.tilt ?? 0 });
@@ -369,7 +337,6 @@ async function start() {
   };
   const anchor = (id, parent, x, y, z) => { const a = new THREE.Object3D(); a.position.set(x, y, z); parent.add(a); anchors[id] = a; };
 
-  /* ── PCB ───────────────────────────────── */
   const pcb = new THREE.Group();
   const pcbMesh = new THREE.Mesh(new RoundedBoxGeometry(BW, 0.16, BD, 4, 0.08), M.mask);
   pcb.add(pcbMesh);
@@ -377,7 +344,6 @@ async function start() {
   silk.rotation.x = -Math.PI / 2; silk.position.y = 0.081; pcb.add(silk);
   addPart(pcb, 0);
 
-  /* ── signal buses (glowing traces with travelling pulses) ── */
   const traceMat = (phase) => new THREE.ShaderMaterial({
     uniforms: {
       uP: { value: 0 }, uI: { value: 0.6 },
@@ -416,11 +382,10 @@ async function start() {
       buses[k].push(mat);
     }
   }
-  bus(0, -0.45, -0.1, -0.95, 0.88);  // → NFC1
-  bus(1, 0.0, 0.5, 0.0, 3.35);       // → P1 soil probe
-  bus(2, 0.45, -0.1, 0.95, 0.92);    // → DSP1 OLED
+  bus(0, -0.45, -0.1, -0.95, 0.88);
+  bus(1, 0.0, 0.5, 0.0, 3.35);
+  bus(2, 0.45, -0.1, 0.95, 0.92);
 
-  /* ── U1: main module, shield, die ───────── */
   const modX = -1.7;
   const modBase = new THREE.Group();
   const mb = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 2.3), M.mask2); modBase.add(mb);
@@ -432,7 +397,6 @@ async function start() {
 
   const die = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.07, 0.72), M.die);
   die.position.set(modX, 0.2, 0.3);
-  // tiny gold bond pads around the die
   const padGeo = new THREE.BoxGeometry(0.05, 0.02, 0.05);
   const pads = new THREE.InstancedMesh(padGeo, M.gold, 40);
   const tmp = new THREE.Object3D(); let pi = 0;
@@ -453,7 +417,6 @@ async function start() {
   anchor('shield', shield, 0.8, 0.11, -0.3);
   addPart(shield, 2.5, { delay: 0.15, tilt: -0.18 });
 
-  /* ── J1: pin header ─────────────────────── */
   const header = new THREE.Group();
   const hb = new THREE.Mesh(new THREE.BoxGeometry(3.75, 0.24, 0.26), M.plastic); header.add(hb);
   const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.62, 0.06), M.gold, 15);
@@ -463,13 +426,11 @@ async function start() {
   anchor('header', header, 1.9, 0.4, 0);
   addPart(header, 0.95, { delay: 0.2 });
 
-  /* ── USB-C ──────────────────────────────── */
   const usb = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.24, 0.85, 3, 0.1), M.metal);
   usb.position.set(-3.28, 0.2, 1.25);
   anchor('usb', usb, -0.31, 0, 0);
   addPart(usb, 0.75, { delay: 0.12, slide: new THREE.Vector3(-0.6, 0, 0) });
 
-  /* ── D1: status LED ─────────────────────── */
   const ledMat = new THREE.MeshStandardMaterial({ color: COL.signal, emissive: COL.signal, emissiveIntensity: 3, roughness: 0.3 });
   const led = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.14), ledMat);
   led.position.set(-0.35, 0.13, -1.8);
@@ -477,7 +438,6 @@ async function start() {
   anchor('led', led, -0.11, 0.05, 0);
   addPart(led, 1.6, { delay: 0.25 });
 
-  /* ── SW1/SW2: tactile buttons ───────────── */
   for (const z of [-1.0, -0.3]) {
     const b = new THREE.Group();
     b.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), M.metal));
@@ -487,7 +447,6 @@ async function start() {
     addPart(b, 1.0, { delay: 0.18 });
   }
 
-  /* ── X1: crystal oscillator — keeps time (ROTEE: expiry tracking) ── */
   const xtalMat = new THREE.MeshStandardMaterial({ color: COL.metal, roughness: 0.3, metalness: 1, emissive: COL.signal, emissiveIntensity: 0 });
   const xtal = new THREE.Group();
   xtal.add(new THREE.Mesh(new RoundedBoxGeometry(0.75, 0.3, 0.36, 4, 0.15), xtalMat));
@@ -496,7 +455,6 @@ async function start() {
   anchor('xtal', xtal, 0, 0.16, 0);
   addPart(xtal, 1.2, { delay: 0.15, tilt: 0.1 });
 
-  /* ── SMD passives ───────────────────────── */
   const rnd = mulberry32(5);
   for (const [mat, n, lift] of [[M.cap, 26, 0.45], [M.res, 26, 0.7]]) {
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.17, 0.07, 0.09), mat, n);
@@ -504,7 +462,6 @@ async function start() {
     while (c < n && tries < 2000) {
       tries++;
       const x = -0.65 + rnd() * 1.4, z = -1.55 + rnd() * 3.1;
-      // keep the bus corridors and the LED clear
       if (Math.abs(z) < 0.2 || Math.abs(z - 0.55) < 0.2 || Math.abs(z + 0.55) < 0.2) continue;
       if (z < -1.5) continue;
       tmp.position.set(x, 0.115, z); tmp.rotation.set(0, rnd() < 0.5 ? 0 : Math.PI / 2, 0); tmp.updateMatrix();
@@ -515,7 +472,6 @@ async function start() {
     addPart(gp, lift, { delay: 0.08 });
   }
 
-  /* ── NFC1: coil module (Taska Zurah) ─────── */
   const coilMat = M.gold.clone();
   coilMat.emissive = new THREE.Color(COL.signal); coilMat.emissiveIntensity = 0;
   const nfc = new THREE.Group();
@@ -536,7 +492,6 @@ async function start() {
       const so = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 10), M.gold); so.position.set(x, -0.08, z); nfc.add(so);
     }
   }
-  // the student card that taps the coil, and the ripple it makes
   const tapCard = new THREE.Group();
   tapCard.add(new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.022, 0.54, 3, 0.01), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.6 })));
   const cardTex = new THREE.CanvasTexture(nfcCardCanvas()); cardTex.colorSpace = THREE.SRGBColorSpace; cardTex.anisotropy = 8;
@@ -553,7 +508,6 @@ async function start() {
   nfc.position.set(1.72, 0.2, -1.05);
   addPart(nfc, 1.4, { delay: 0.22, tilt: 0.1 });
 
-  /* ── DSP1: OLED order screen (Halfday Cafe) ─ */
   const dsp = new THREE.Group();
   dsp.add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 1.05), M.mask2));
   const glass = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.8), M.die); glass.position.y = 0.05; dsp.add(glass);
@@ -564,19 +518,16 @@ async function start() {
   dsp.position.set(1.72, 0.17, 1.05);
   addPart(dsp, 1.05, { delay: 0.2, tilt: -0.08 });
 
-  /* ── P1: capacitive soil probe (AgroEzuran) ── */
   const probe = new THREE.Group();
   const conn = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.9), M.plastic); conn.position.set(3.32, 0.2, 0); board.add(conn);
   {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.0), M.mask2); base.position.set(3.95, 0.12, 0); probe.add(base);
     const ic = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.26), M.die); ic.position.set(3.8, 0.17, 0.22); probe.add(ic);
-    // ESP32-CAM: small board + lens, for the plant-disease classifier
     const camB = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.36), M.mask); camB.position.set(4.12, 0.18, -0.24); probe.add(camB);
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.16, 24), M.plastic); lens.position.set(4.12, 0.29, -0.24); probe.add(lens);
     const glassL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.01, 24), new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.05, metalness: 0.9 }));
     glassL.position.set(4.12, 0.375, -0.24); probe.add(glassL);
   }
-  // leaf under inspection: scan cone from the lens, sweeping scan line, detection box
   const leafRig = new THREE.Group();
   leafRig.position.set(4.12, 0.38, -0.24);
   {
@@ -591,13 +542,11 @@ async function start() {
     leafRig.add(leaf);
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x3d5e2a }));
     stem.position.set(0, -0.62, 0); stem.rotation.x = 0.1; leaf.add(stem);
-    // scan cone from lens up to the leaf
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.95, 4, 1, true), new THREE.MeshBasicMaterial({ color: COL.signal, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }));
     cone.rotation.x = Math.PI; cone.rotation.y = Math.PI / 4; cone.position.y = 0.5; leafRig.add(cone);
     const coneEdges = new THREE.LineSegments(new THREE.EdgesGeometry(cone.geometry), new THREE.LineBasicMaterial({ color: COL.signal, transparent: true, opacity: 0.45 }));
     coneEdges.rotation.copy(cone.rotation); coneEdges.position.copy(cone.position); leafRig.add(coneEdges);
   }
-  // detection box around the lesions (leaf-local coords) and the scan line
   const boxMat = new THREE.LineBasicMaterial({ color: COL.signal, transparent: true, opacity: 0 });
   const bx = 0.13, by = 0.21, bw = 0.15, bh = 0.13;
   const detBox = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
@@ -623,7 +572,6 @@ async function start() {
   anchor('probe', probe, 5.6, 0.2, -0.3);
   addPart(probe, 0.2, { delay: 0.2, slide: new THREE.Vector3(1.1, 0, 0) });
 
-  /* ── PRN1: receipt printer (Halfday Cafe), on a ribbon cable off the back edge ── */
   const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.015, 0.78), new THREE.MeshStandardMaterial({ color: 0x4a4740, roughness: 0.7 }));
   ribbon.position.set(1.7, 0.1, -2.46); board.add(ribbon);
   const printer = new THREE.Group();
@@ -640,26 +588,17 @@ async function start() {
   addPart(printer, 0.6, { delay: 0.2, slide: new THREE.Vector3(0, 0, -0.5) });
   let printT = 0;
 
-
-  /* ── post-processing ─────────────────────── */
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.45, 0.9);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  /* ════════════════════════════════════════
-     SCROLL CHOREOGRAPHY
-     Each section has a camera/board state. While the next section
-     scrolls into view we blend toward its state.
-     ════════════════════════════════════════ */
   let mobile = false;
   const STATE = {
-    // f = focus per part: [NFC1, P1 probe, DSP1 screen, X1 crystal, PRN1 printer]
     hero:    { c: [4.0, 9.0, 13.5],  t: [-3.0, -0.2, 0.6],  ry: -0.42, ex: 0,    lb: 0, f: [0.6, 0.6, 0.6, 0.3, 0.6], spin: 0 },
     build:   { c: [10.9, 9.0, 9.1],  t: [0.8, 0.4, -1.5],  ry: 0.12,  ex: 1,    lb: 1, f: [0.3, 0.3, 0.3, 0.3, 0.3], spin: 0 },
     xp:      { c: [-3.8, 5.4, 5.5],  t: [-3.3, 0.0, 0.65], ry: 0,     ex: 0.3,  lb: 0, f: [1.2, 1.2, 1.2, 0.3, 0.3], spin: 0 },
-    // inside U1: the camera dives onto the shield and orbits it, one angle per Lam Soon system
     u1a:     { c: [-2.9, 3.3, 3.5],  t: [-2.55, 0.25, 0.45], ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
     u1b:     { c: [-1.2, 3.0, 3.7],  t: [-2.45, 0.25, 0.55], ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
     u1c:     { c: [-3.6, 2.7, 2.6],  t: [-2.6, 0.25, 0.35],  ry: 0,   ex: 0,    lb: 0, f: [0.2, 0.2, 0.2, 0.2, 0.2], spin: 0 },
@@ -712,10 +651,8 @@ async function start() {
     return stateFor(secs[secs.length - 1].dataset.state);
   }
 
-  // labels fade out once the build section is mostly scrolled past
   const cur = JSON.parse(JSON.stringify(stateFor('hero')));
 
-  /* ── callouts ───────────────────────────── */
   const coWrap = document.getElementById('callouts');
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(SVGNS, 'svg');
@@ -732,7 +669,6 @@ async function start() {
   });
   const v3 = new THREE.Vector3();
 
-  /* ── live readouts floating over project parts (simulated values, labelled as such) ── */
   const readouts = [];
   function makeReadout(anchorId, fi, title, rows, init, tick) {
     const el = document.createElement('div');
@@ -744,11 +680,8 @@ async function start() {
     return r;
   }
 
-  // Taska: updated by the tap animation, not on a timer
   const nfcRO = makeReadout('nfcRead', 0, 'NFC1 · check-in', ['Card', 'Status', 'Parent'], ['ID 0412', 'WAITING', '—'], () => {});
 
-
-  // AgroEzuran: irrigate only when the soil is dry AND rain isn't coming
   const farm = { soil: 41.8, rain: 30 };
   const probeRO = makeReadout('probe', 1, 'P1 · field node', ['Soil', 'Rain chance', 'Pump', 'Leaf scan'], ['41.8%', '30%', 'IDLE', 'SCANNING…'], (dd) => {
     farm.soil = Math.max(30, Math.min(60, farm.soil + (Math.random() - 0.62) * 1.4));
@@ -762,7 +695,6 @@ async function start() {
     dd[2].classList.toggle('sig', pump === 'ON');
   });
 
-  // ROTEE: first-expired-first-out — the oldest batch goes out first
   const BATCHES = ['B-0412 · CROISSANT', 'B-0415 · SOURDOUGH', 'B-0418 · BUN', 'B-0421 · DANISH'];
   const bake = { i: 0, hrs: 30 };
   makeReadout('xtal', 3, 'X1 · FEFO queue', ['Next out', 'Expires in', 'Action'], ['B-0412', '30h', 'SELL FIRST'], (dd) => {
@@ -775,7 +707,6 @@ async function start() {
     dd[2].classList.toggle('sig', action !== 'SELL FIRST');
   });
 
-  /* ── input ──────────────────────────────── */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
 
@@ -794,7 +725,6 @@ async function start() {
   addEventListener('load', measure);
   resize();
 
-  /* ── loop ───────────────────────────────── */
   const clock = new THREE.Clock();
   let oledN = 0, oledT = 0;
   const lookAt = new THREE.Vector3();
@@ -813,12 +743,10 @@ async function start() {
     const heroish = Math.max(0, 1 - scrollY / innerHeight);
     const motion = REDUCE ? 0 : 1;
 
-    // board pose
     board.rotation.y = cur.ry + mouse.sx * 0.35 * heroish * motion + cur.spin * Math.sin(t * 0.25) * 0.25 * motion;
     board.rotation.x = mouse.sy * 0.12 * heroish * motion;
     board.position.y = Math.sin(t * 0.8) * 0.06 * motion;
 
-    // explode
     for (const p of parts) {
       const e = smooth(cur.ex * 1.3 - p.delay);
       p.obj.position.copy(p.base);
@@ -827,30 +755,25 @@ async function start() {
       p.obj.rotation.set(p.baseRot.x + p.tilt * e, p.baseRot.y, p.baseRot.z + p.tilt * 0.5 * e);
     }
 
-    // pulses
     buses.forEach((mats, bi) => mats.forEach((m, li) => {
       m.uniforms.uP.value = ((t * 0.42 + bi * 0.31 + li * 0.07) % 1.4) - 0.2;
       m.uniforms.uI.value = motion ? cur.f[bi] : 0.4;
     }));
 
-    // LED blink
     const on = REDUCE || Math.floor(t * 1.1) % 2 === 0;
     ledMat.emissiveIntensity = on ? 4 : 0.5;
     ledLight.intensity = on ? 1.2 : 0.1;
 
-    // OLED: a Dapur Kayu Mak order is paid by DuitNow QR, shows DIBAYAR, next order
     oledT += dt;
     const phase = oledT / 2.4;
     if (phase > 1.5) { oledT = 0; oledN++; }
     drawOLED(oled, oledN, REDUCE ? 1 : phase);
     oledTex.needsUpdate = true;
 
-    // camera
     camera.position.set(cur.c[0], cur.c[1], cur.c[2]);
     lookAt.set(cur.t[0], cur.t[1], cur.t[2]);
     camera.lookAt(lookAt);
 
-    // callouts
     if (!mobile) {
       const w = innerWidth, h = innerHeight;
       board.updateMatrixWorld();
@@ -859,7 +782,6 @@ async function start() {
       if (vis > 0.001) {
         const gut = Math.min(56, Math.max(16, w * 0.04));
         const colX = w - gut - 300;
-        // project anchors, then stack the boxes in one column, ordered by anchor height
         coEls.forEach((it) => {
           it.a.getWorldPosition(v3); v3.project(camera);
           it.ax = (v3.x * 0.5 + 0.5) * w; it.ay = (-v3.y * 0.5 + 0.5) * h;
@@ -872,7 +794,7 @@ async function start() {
         order.forEach((it) => {
           below -= it.bh + gap;
           let y = Math.max(yPrev, it.ay - it.bh / 2);
-          y = Math.min(y, h - 24 - it.bh - below);   // leave room for the boxes still to come
+          y = Math.min(y, h - 24 - it.bh - below);
           it.sy = it.sy < 0 ? y : lerp(it.sy, y, 0.25);
           yPrev = it.sy + it.bh + gap;
           const my = it.sy + it.bh / 2;
@@ -883,10 +805,8 @@ async function start() {
       }
     }
 
-    // crystal glows when ROTEE is in focus
     xtalMat.emissiveIntensity = Math.max(0, cur.f[3] - 0.4) * (0.5 + 0.35 * Math.sin(t * 3) * motion);
 
-    // receipt printer: prints an order, holds, tears off, repeats
     printT += dt * (0.6 + Math.min(1, cur.f[4]) * 0.6);
     if (printT > 5) printT = 0;
     const pp = REDUCE ? 1 : smooth(printT / 3);
@@ -894,7 +814,6 @@ async function start() {
     rTex.repeat.set(1, Math.max(0.001, pp)); rTex.offset.set(0, 1 - pp);
     prLedMat.emissiveIntensity = (printT < 3 && !REDUCE) ? (Math.floor(t * 6) % 2 ? 3 : 0.4) : 1.2;
 
-    // Taska: the card drops onto the coil, the coil flashes, the check-in is logged
     const nfcFocus = smooth((cur.f[0] - 0.9) / 0.6);
     tapCard.visible = nfcFocus > 0.01;
     if (tapCard.visible) {
@@ -920,7 +839,6 @@ async function start() {
       coilMat.emissiveIntensity = on ? 1.6 * (1 - rp * 0.6) : 0;
     } else { coilMat.emissiveIntensity = 0; rippleMat.opacity = 0; }
 
-    // AgroEzuran: the camera scans a leaf, then boxes the diseased patch
     const leafFocus = smooth((cur.f[1] - 0.9) / 0.6);
     leafRig.visible = leafFocus > 0.01;
     if (leafRig.visible) {
@@ -945,7 +863,6 @@ async function start() {
       }
     }
 
-    // floating readouts
     for (const r of readouts) {
       const vis = smooth((cur.f[r.fi] - 1.0) / 0.6);
       r.el.style.opacity = vis.toFixed(3);
@@ -963,9 +880,6 @@ async function start() {
   requestAnimationFrame(frame);
 }
 
-/* ════════════════════════════════════════════════════════════
-   PAGE INTERACTIONS (no WebGL needed)
-   ════════════════════════════════════════════════════════════ */
 function onVisible(el, cb, threshold = 0.35) {
   if (!el) return;
   if (!('IntersectionObserver' in window)) { cb(); return; }
@@ -975,7 +889,6 @@ function onVisible(el, cb, threshold = 0.35) {
   io.observe(el);
 }
 
-// Experience: numbers count up the first time the card is seen.
 function initCounters() {
   document.querySelectorAll('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
@@ -994,7 +907,6 @@ function initCounters() {
   });
 }
 
-// Experience: accessible tabs (click, arrow keys, Home/End).
 function initTabs() {
   document.querySelectorAll('[data-tabs]').forEach((box) => {
     const tabs = [...box.querySelectorAll('[role="tab"]')];
@@ -1019,7 +931,6 @@ function initTabs() {
   });
 }
 
-// Archive: tap a chip to open it (hover opens it on desktop via CSS).
 function initChips() {
   const chips = [...document.querySelectorAll('button.ic')];
   chips.forEach((c) => c.addEventListener('click', () => {
@@ -1029,7 +940,6 @@ function initChips() {
   }));
 }
 
-// Journey: the line fills as you scroll, each dot lights when you pass it, and entries slide in once.
 function initJourney() {
   const list = document.getElementById('journey');
   if (!list) return;
@@ -1053,7 +963,6 @@ function initJourney() {
   update();
 }
 
-// Logbook: an oscilloscope trace that draws itself as you scroll.
 function initLogLogos() {
   document.querySelectorAll('#logList li[data-logo]').forEach((li) => {
     const plate = document.createElement('span');
@@ -1118,7 +1027,6 @@ function initScope() {
     lbl.textContent = items[i].short;
     m.appendChild(lbl);
     marksEl.appendChild(m);
-    // the year only where it changes, so the axis doesn't repeat "2026" four times
     if (!i || items[i - 1].year !== items[i].year) {
       const y = document.createElement('span'); y.className = 'scope-yr'; y.style.left = m.style.left; y.textContent = items[i].year;
       marksEl.appendChild(y);
@@ -1144,7 +1052,6 @@ function initScope() {
 
   document.querySelector('.sheet')?.classList.add('has-scope');
   const screen = svg.parentElement;
-  // anywhere on the screen snaps to the nearest spike, so nobody has to aim for a dot
   const nearest = (clientX) => {
     const r = screen.getBoundingClientRect();
     const x = (clientX - r.left) / r.width * W;
@@ -1170,10 +1077,7 @@ function initScope() {
   update();
 }
 
-// §06 Stack: every tool sits on a globe that spins, clustered by capability. Pick a project or a capability and
-// the globe turns to face those tools, lights them and routes packets between them.
 const DEVICON = 'https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/';
-// [name, devicon path ('' = text badge), capabilities, projects, 'inv' for dark logos]
 const TOOLS = [
   ['ESP32', 'assets/logos/tools/espressif.svg', 'iot', 'agro taska'],
   ['TensorFlow Lite', 'tensorflow/tensorflow-original', 'ml', 'agro'],
@@ -1229,7 +1133,6 @@ function initGlobe() {
   const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   const fib = (i, n) => { const phi = Math.acos(1 - 2 * (i + 0.5) / n), th = Math.PI * (1 + Math.sqrt(5)) * i; return [Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)]; };
 
-  // ---- tools: placed near their capability's centre, then relaxed so they spread evenly ----
   const groups = [...new Set(TOOLS.map((t) => t[2] || '-'))];
   const centres = groups.map((_, i) => fib(i, groups.length));
   const nodes = TOOLS.map(([name, icon, cap, p, flag], i) => {
@@ -1256,7 +1159,6 @@ function initGlobe() {
     });
   }
 
-  // ---- view ----
   let rotX = 0.32, rotY = 0.6, vX = 0, vY = 0, tgt = null;
   let S = 600, R = 200, C = 300, dpr = 1;
   const BASE = REDUCE ? 0 : 0.0021;
@@ -1279,7 +1181,6 @@ function initGlobe() {
     cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr);
   }
 
-  // ---- state ----
   let state = null, locked = null, selAt = 0, chain = [], touched = false, demo = null;
   const same = (a, b) => !!a && !!b && a.p === b.p && a.cap === b.cap && a.tool === b.tool;
   function lit(nd, s) {
@@ -1313,7 +1214,6 @@ function initGlobe() {
     if (same(s, state) || (!s && !state)) return;
     state = s; selAt = performance.now();
     const on = nodes.filter((n) => lit(n, s));
-    // order the lit tools into a short chain, nearest first, for the packet routes
     chain = [];
     if (on.length > 1 && !(s && s.tool)) {
       const left = on.slice(1); chain.push(on[0]);
@@ -1328,7 +1228,6 @@ function initGlobe() {
     nodes.forEach((n) => n.el.classList.toggle('on', on.includes(n)));
     pBtns.forEach((b) => b.classList.toggle('on', !!s && (s.p ? s.p === b.dataset.p : on.some((n) => n.p.includes(b.dataset.p)))));
     cBtns.forEach((b) => b.classList.toggle('on', !!s && (s.cap ? s.cap === b.dataset.cap : on.some((n) => n.cap.includes(b.dataset.cap)))));
-    // turn to face the lit tools, but not when hovering a single tool (it would slide out from under the cursor)
     tgt = on.length && !(s && s.tool) ? faceOf(on.map((n) => n.v)) : null;
     if (REDUCE && tgt) { rotX = tgt.x; rotY = tgt.y; }
     readout(s);
@@ -1357,7 +1256,6 @@ function initGlobe() {
     n.el.addEventListener('mouseleave', () => { if (!drag) release(); });
   });
 
-  // ---- drag to spin (touch: sideways spins, up and down still scrolls the page) ----
   let drag = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.button) return;
@@ -1389,7 +1287,6 @@ function initGlobe() {
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
-  // ---- render ----
   let running = false, raf = 0, introAt = 0, visible = false;
   function intro(now, d) { return REDUCE || !introAt ? 1 : smooth((now - introAt) / 1100 - d * 0.5); }
   function strokeSplit(pts, front, back) {
@@ -1403,12 +1300,10 @@ function initGlobe() {
     const k0 = intro(now, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, S, S);
-    // glow and body
     const g = ctx.createRadialGradient(C, C, R * 0.2, C, C, R * 1.6);
     g.addColorStop(0, 'rgba(255,90,31,.10)'); g.addColorStop(0.55, 'rgba(212,165,72,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
     ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.fillStyle = `rgba(7,9,7,${0.78 * k0})`; ctx.fill();
-    // graticule
     const gf = new Path2D(), gb = new Path2D(), Rk = R * (0.6 + 0.4 * k0);
     for (let lat = -75; lat <= 75; lat += 15) {
       const la = lat * Math.PI / 180, pts = [];
@@ -1423,7 +1318,6 @@ function initGlobe() {
     ctx.lineWidth = 0.8;
     ctx.strokeStyle = `rgba(212,165,72,${0.06 * k0})`; ctx.stroke(gb);
     ctx.strokeStyle = `rgba(212,165,72,${0.2 * k0})`; ctx.stroke(gf);
-    // a scanning meridian
     if (!REDUCE) {
       const lo = (now * 0.00035) % TAU, pts = [], sf = new Path2D(), sb = new Path2D();
       for (let t = 0; t <= TAU + 0.001; t += TAU / 90) pts.push(scr([Math.sin(t) * Math.cos(lo), Math.cos(t), Math.sin(t) * Math.sin(lo)], Rk));
@@ -1431,7 +1325,6 @@ function initGlobe() {
       ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,90,31,${0.3 * k0})`; ctx.stroke(sf);
     }
     ctx.beginPath(); ctx.arc(C, C, Rk, 0, TAU); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(212,165,72,${0.38 * k0})`; ctx.stroke();
-    // packet routes between lit tools
     if (chain.length > 1) {
       const grow = REDUCE ? 1 : clamp01((now - selAt) / 750);
       const af = new Path2D(), ab = new Path2D(), heads = [];
@@ -1457,7 +1350,6 @@ function initGlobe() {
       ctx.restore();
     }
 
-    // tools
     const any = !!state;
     nodes.forEach((n) => {
       const k = intro(now, n.delay);
@@ -1488,7 +1380,6 @@ function initGlobe() {
     draw(now);
     if (running) raf = requestAnimationFrame(tick);
   }
-  // with reduced motion, draw only when something changes
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
 
   resize(); readout(null);
@@ -1502,7 +1393,6 @@ function initGlobe() {
     }, { threshold: 0 }).observe(stage);
   } else { running = !REDUCE; kick(); }
 
-  // until someone interacts, tour the projects once the globe is in view
   if (!REDUCE) onVisible(stage, () => {
     let i = 0;
     demo = setInterval(() => {
@@ -1513,7 +1403,6 @@ function initGlobe() {
   }, 0.45);
 }
 
-// Certificates on a tape: the pockets are copied once so the tape can loop without a seam.
 function initReel() {
   const track = document.querySelector('.tape-track');
   if (!track) return;
@@ -1528,13 +1417,6 @@ function initReel() {
   addEventListener('resize', speed);
 }
 
-// Case files: a full-screen overlay per project with a photo gallery and the full story.
-// Photos are found automatically: assets/work/<slug>/01.jpg, 02.jpg, … (stops at the first gap).
-// Captions are optional and live here.
-// video: a YouTube (unlisted) demo. id is the part after "watch?v=", length is shown on the button,
-// chapters are [time, label] pairs, e.g. ['1:40', 'Dashboard'].
-// A short muted loop for the card is found automatically at assets/work/<slug>/loop.mp4.
-//   'agroezuran': { captions: [], video: { id: 'dQw4w9WgXcQ', length: '10:24', chapters: [['0:00', 'Login'], ['1:40', 'Dashboard']] } },
 const CASE_NOTES = {
   'agroezuran':     { captions: [
     'The sensor node and the app: ESP32 board with an OLED status screen, and the home, irrigation, crop advisor and disease detection screens',
@@ -1614,7 +1496,6 @@ const CASE_NOTES = {
   ] },
 };
 
-// Case-file overview as a quick read: the old way, what I built, what changed.
 const STORY = {
   'lamsoon-oee': {
     pain: ['Every shift typed into one giant spreadsheet', 'Lookup formulas that broke easily', 'The GM filtered row by row to see one plant'],
@@ -1692,7 +1573,6 @@ function initCaseFiles() {
   let vid = null, frame = null, playOnOpen = false;
   const toSec = (t) => String(t).split(':').reduce((a, n) => a * 60 + Number(n), 0);
 
-  // YouTube player, loaded only when someone presses play (keeps the page fast).
   const yt = (func, args = []) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   function facade() {
     frame = null;
@@ -1713,7 +1593,6 @@ function initCaseFiles() {
     ui.video.appendChild(frame);
     frame.focus();
   }
-  // light up the chapter that is playing
   addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow) return;
     let d; try { d = JSON.parse(e.data); } catch { return; }
@@ -1738,7 +1617,6 @@ function initCaseFiles() {
     });
   }
 
-  // Cards with a demo get a second button.
   Object.entries(CASE_NOTES).forEach(([slug, n]) => {
     if (!n.video || !n.video.id) return;
     const open = document.querySelector(`.card [data-open-case="${slug}"]`);
@@ -1749,12 +1627,10 @@ function initCaseFiles() {
     open.after(b);
   });
 
-  // Find 01.jpg, 02.jpg, … for a project; resolves with the list of URLs that loaded.
   function findPhotos(slug) {
     if (photoCache[slug]) return photoCache[slug];
     photoCache[slug] = new Promise((resolve) => {
       const found = [];
-      // each photo may be .jpg, .webp or .png; stop at the first number with none of them
       const EXT = ['jpg', 'webp', 'png'];
       const tryN = (n, e = 0) => {
         if (n > MAX_PHOTOS) return resolve(found);
@@ -1838,7 +1714,6 @@ function initCaseFiles() {
       const list = (a) => '<ul>' + a.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
       const out = (n) => `<section class="st-out"><p class="mono st-k"><b>0${n}</b> Output · what changed</p><dl>` +
         st.result.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd class="mono">${esc(l)}</dd></div>`).join('') + '</dl></section>';
-      // Projects built in phases: each phase gets its own problem and solution.
       if (st.phases) ui.overview.innerHTML = st.phases.map((p, i) =>
         `<section class="st-phase${p.status === 'Live' ? ' st-live' : ''}"><p class="mono st-k"><b>0${i + 1}</b> ${esc(p.name)} · ${esc(p.title)} <span class="st-status">${esc(p.status)}</span></p>` +
         `<div class="st-pain"><p class="mono st-sub">Problem</p>${list(p.problem)}</div>` +
@@ -1856,14 +1731,11 @@ function initCaseFiles() {
     ui.links.innerHTML = '';
     card.querySelectorAll('.card-actions a').forEach((a) => ui.links.appendChild(a.cloneNode(true)));
 
-
-    // demo video
     const v = (CASE_NOTES[slug] || {}).video;
     vid = v && v.id ? v : null;
     frame = null; ui.video.innerHTML = ''; ui.video.hidden = true;
     fillDemo();
 
-    // gallery
     photos = []; items = []; idx = 0; ui.thumbs.innerHTML = ''; ui.tag.hidden = true; ui.cmp.hidden = true; cf.classList.remove('cf-on-compare'); ui.img.removeAttribute('src');
     cf.classList.add('cf-loading'); cf.classList.remove('cf-nophotos');
     findPhotos(slug).then((list) => {
@@ -1938,7 +1810,6 @@ function initCaseFiles() {
     if (opener) { opener.focus({ preventScroll: true }); opener = null; }
   }
 
-  // The URL hash drives the overlay, so the phone's Back button closes it and links are shareable.
   function sync() {
     const m = location.hash.match(/^#case-([a-z0-9-]+)$/);
     if (m && fill(m[1])) reveal(); else conceal();
@@ -1963,14 +1834,12 @@ function initCaseFiles() {
     else if (e.key === 'ArrowRight') show(idx + 1);
     else if (e.key === 'ArrowLeft') show(idx - 1);
     else if (e.key === 'Tab') {
-      // keep focus inside the dialog
       const f = [...cf.querySelectorAll('button:not([hidden]), a[href], iframe')].filter((el) => el.offsetParent !== null);
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
-  // swipe between photos on touch screens
   let x0 = null;
   ui.stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   ui.stage.addEventListener('touchend', (e) => {
@@ -1982,7 +1851,6 @@ function initCaseFiles() {
   sync();
 }
 
-// A short muted loop on a project card, if assets/work/<slug>/loop.mp4 exists. Plays only while on screen.
 function initLoops() {
   if (REDUCE || (navigator.connection && navigator.connection.saveData)) return;
   document.querySelectorAll('.card [data-open-case]:not([data-demo])').forEach((b) => {
@@ -2008,9 +1876,6 @@ function initLoops() {
   });
 }
 
-// §02 system tour: one 5:42 video ties the Lam Soon card to the five system cards. It sits in the
-// §02 card as a strip with a chapter bar; scrolling into U1 docks it as a mini-player that jumps to
-// the chapter of whichever system card is on screen; it unplugs again when you leave U1.
 const TOUR = [
   { key: 'apex', state: 'u1e', t: 13,  end: 73,  name: 'APEX Feedback', short: 'APEX' },
   { key: 'room', state: 'u1d', t: 73,  end: 131, name: 'Room Booking', short: 'Room' },
@@ -2035,7 +1900,6 @@ function initTour() {
   shade.className = 'tour-shade'; shade.hidden = true;
   document.body.append(shade, dock);
 
-  // chapter bar, widths follow chapter length
   const segs = TOUR.map((c, i) => {
     const li = document.createElement('li');
     li.style.setProperty('--w', String((i === 0 ? c.end : c.end - c.t)));
@@ -2076,7 +1940,6 @@ function initTour() {
     muteBtn.setAttribute('aria-pressed', String(!m));
   };
   const open = (c) => {
-    // full size with sound only ever opens from a real click or key press
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
     back = document.activeElement;
     setMode('big');
@@ -2105,7 +1968,6 @@ function initTour() {
   v.addEventListener('play', () => fig.classList.add('is-playing'));
   v.addEventListener('pause', () => fig.classList.remove('is-playing'));
 
-  // progress per chapter + which one is on
   v.addEventListener('timeupdate', () => {
     const t = v.currentTime;
     let on = -1;
@@ -2118,7 +1980,6 @@ function initTour() {
     label.textContent = on < 0 ? 'System tour · 5:42 · all 5 systems' : `Tour ${String(on + 1).padStart(2, '0')} / 05 · ${mode === 'big' ? TOUR[on].name : TOUR[on].short}`;
   });
 
-  // which system card is on screen
   const secs = TOUR.map((c) => document.querySelector(`[data-state="${c.state}"]`)).filter(Boolean);
   let raf = 0;
   const check = () => {
@@ -2161,8 +2022,6 @@ function initUI() {
 initUI();
 pageBits();
 boot();
-// Three 3D designs to compare: ?scene=pcb (original board), desk, lab (board wired to devices).
-// The switcher in the corner only shows when a ?scene= is in the URL (for reviewing the older designs).
 const SCENES = { pcb: 'A · PCB', desk: 'B · Desk', lab: 'C · Wired board', world: 'D · World' };
 const sceneName = SCENES[new URLSearchParams(location.search).get('scene')] ? new URLSearchParams(location.search).get('scene') : 'desk';
 if (sceneName === 'pcb') start();
