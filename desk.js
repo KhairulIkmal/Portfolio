@@ -10,6 +10,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
+// what each callout is pinned to
 const TAGS = {
   shield: 'LAPTOP · Work', die: 'LAPTOP · Stack', ant: 'TROPHY · Awards', led: 'LAMP · Status',
   header: 'BOOKS · Education', sw: 'ESP32 · Workshop', usb: 'PHONE · Contact',
@@ -517,6 +518,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     m.castShadow = true; scene.add(m); return m;
   }
 
+  // top view: x right, z toward the camera, desk spans x -8.5..8.5, z -4.2..3.8
   const laptop = new THREE.Group();
   laptop.position.set(1.6, 0.03, 0.7); laptop.rotation.y = -0.12; scene.add(laptop);
   const lb = slab(3.9, 2.55, 0.12, 0.17, M.spaceGrey, 0.03); lb.rotation.x = -Math.PI / 2; lb.position.y = 0.06; laptop.add(lb);
@@ -538,6 +540,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const lid = new THREE.Group(); lid.position.set(0, 0.12, -1.25); laptop.add(lid);
   const lidBody = slab(3.9, 2.5, 0.045, 0.15, M.spaceGrey, 0.012); lidBody.position.y = 1.25; lid.add(lidBody);
   const bezel = new THREE.Mesh(roundedPlane(3.86, 2.46, 0.13), M.glass); bezel.position.set(0, 1.25, 0.0235); lid.add(bezel);
+  // the page starts below the menu bar so the notch never covers it
   const lapScreen = makeScreen('laptop', 3.74, 2.24, 0, 0.02); lapScreen.position.set(0, 1.23, 0.025); lid.add(lapScreen);
   const menuMat = new THREE.MeshBasicMaterial({ map: canvasTex(menuBarCanvas()), toneMapped: false });
   const menuBar = new THREE.Mesh(roundedPlane(3.74, 0.08, 0.06, 0), menuMat); menuBar.position.set(0, 2.39, 0.025); lid.add(menuBar);
@@ -1028,6 +1031,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const rimL = new THREE.PointLight(0xff5a1f, 18, 18, 2); rimL.position.set(6, 4, -3.5); scene.add(rimL);
 
   const TEX = {};
+  // crop: [x, y, w, h] in image pixels
   function img(key, src, crop) {
     const t = loader.load(src, () => fitAll());
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
@@ -1041,6 +1045,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     if (w / h > aspect) { const nw = h * aspect; x += (w - nw) / 2; w = nw; } else { h = w / aspect; }
     entry.t.repeat.set(w / W, h / H); entry.t.offset.set(x / W, 1 - (y + h) / H);
   }
+  // wide screens: show the full page width and fill the rest with the page background
   const LB = {};
   function texFor(key, s) {
     const e = TEX[key], im = e.t.image;
@@ -1100,6 +1105,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const DEV = ['laptop', 'monitor', 'tablet', 'phone'];
   const v = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion();
   scene.updateMatrixWorld(true);
+  // dist = how far from the screen, yaw / pitch = angle
   function view(mesh, dist, yaw = 0, pitch = 0.12, lift = 0) {
     mesh.getWorldPosition(v); mesh.getWorldQuaternion(q);
     n.set(0, 0, 1).applyQuaternion(q);
@@ -1107,6 +1113,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
     n.y += pitch; n.normalize();
     return { c: [v.x + n.x * dist, v.y + n.y * dist, v.z + n.z * dist], t: [v.x, v.y + lift, v.z] };
   }
+  // measured with the lid open
   lid.rotation.x = -0.3; scene.updateMatrixWorld(true);
   const objAt = (o, dy = 0) => { o.getWorldPosition(v); return [v.x, v.y + dy, v.z]; };
 
@@ -1139,6 +1146,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
   const stateFor = (name) => {
     const s = S[name] || S.hero;
     if (!mobile) return s;
+    // phones: pull back so the device fits a tall screen
     const c = s.c.map((x, i) => s.t[i] + (x - s.t[i]) * 1.55);
     return { ...s, c, ox: 0 };
   };
@@ -1255,6 +1263,7 @@ export async function startDesk({ CALLOUTS, REDUCE, receiptCanvas, nfcCardCanvas
       const wt = REDUCE ? 0 : (t - (farmData.wx0 || 0)) % 40;
       const raining = wt >= 27 && wt < 35, cloudy = (wt >= 23 && wt < 27) || (wt >= 35 && wt < 38);
       farmData.weather = raining ? 'RAIN' : cloudy ? 'CLOUDY' : 'SUNNY';
+      // pump: on below 35%, off at 60%, never in rain or with an empty tank
       if (raining || farmData.tankF < 8) farmData.pumpOn = false;
       else if (farmData.soilF < 35) farmData.pumpOn = true;
       else if (farmData.soilF >= 60) farmData.pumpOn = false;

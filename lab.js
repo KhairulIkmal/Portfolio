@@ -260,6 +260,7 @@ export async function startLab({ CALLOUTS, REDUCE, boardTexture, oledCanvas, dra
     plug.position.copy(b); plug.lookAt(b.clone().add(dir)); plug.castShadow = true; scene.add(plug);
     cables[name] = mat;
   }
+  // world space, the board group sits at y = BY
   cable('laptop', [-3.5, BY + 0.2, 1.3], laptop, [1.72, 0.07, 0.2]);
   cable('monitor', [-2.2, BY + 0.15, -2.2], monitor, [0.5, 0.05, 0.3]);
   cable('tablet', [3.5, BY + 0.2, -1.5], tablet, [0, 0.05, 0.5]);

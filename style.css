@@ -77,6 +77,7 @@ main, .bar, .foot { position: relative; z-index: 1; }
 .hero-sub { color: var(--ink-2); max-width: 40ch; margin: 18px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
 .cue { position: absolute; left: var(--gutter); bottom: 28px; display: flex; align-items: center; gap: 12px; color: var(--ink-2); margin: 0; }
+/* short screens: fit the hero between the bar and the cue */
 @media (min-width: 861px) and (max-height: 860px) {
   .kicker { margin-bottom: 16px; }
   .hero-line { margin-top: 16px; }
@@ -235,6 +236,7 @@ main, .bar, .foot { position: relative; z-index: 1; }
   .boot { display: none; }
 }
 
+/* short laptop screens: keep cards inside the viewport */
 @media (min-width: 861px) and (max-width: 1180px) { .globe-grid { gap: 32px; } }
 @media (min-width: 861px) and (max-height: 820px) {
   .card { padding: 20px 28px; }
@@ -528,6 +530,7 @@ main, .bar, .foot { position: relative; z-index: 1; }
   .cf-backdrop, .cf-panel { transition: none; }
 }
 
+/* phones and reduced motion: swipe the tape instead */
 @media (max-width: 860px), (prefers-reduced-motion: reduce) {
   .tape { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .tape::-webkit-scrollbar { display: none; }
@@ -538,7 +541,9 @@ main, .bar, .foot { position: relative; z-index: 1; }
   .spool-disc { animation: none; }
 }
 
+/* crop from the top so headers stay visible */
 .card-fig img[src*="/lamsoon-"], .card-fig img[src*="/halfday-"] { object-position: 50% 0; }
+/* no demo video: keep the empty box off the photo */
 .cf-video[hidden] { display: none; }
 
 .tour-slot { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -638,6 +643,7 @@ main, .bar, .foot { position: relative; z-index: 1; }
 .cf-compare figure img { flex: 0 1 auto; height: auto; max-height: calc(100% - 64px); }
 .cf-on-compare .cf-tag { display: none; }
 @media (max-width: 860px) { .cf-compare { padding: 34px 12px 12px; } .cf-compare figure img { max-height: calc(100% - 52px); } }
+/* tall photos must fit the stage */
 .cf-body { grid-template-rows: minmax(0, 1fr); }
 .cf-stage > img#cfImg { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; }
 
@@ -722,12 +728,14 @@ img[data-device="tv"] {
 }
 .cf { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 
+/* switcher for ?scene= */
 .scene-switch { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(12,13,11,.85); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 11px; }
 .scene-switch span { color: var(--ink-3); padding: 0 8px; }
 .scene-switch a { color: var(--ink-2); text-decoration: none; padding: 6px 10px; border: 1px solid transparent; }
 .scene-switch a:hover { color: var(--ink); border-color: var(--line); }
 .scene-switch a[aria-current="true"] { background: var(--signal); color: #0b0c0a; }
 
+/* short laptop screens: fit cards without inner scrolling */
 @media (min-width: 861px) and (max-height: 960px) {
   .sticky .card { padding: 22px 28px; }
   .sticky .card h3 { font-size: clamp(34px, 6.2vh, 56px); margin-top: 10px; }
@@ -845,6 +853,7 @@ img[data-device="tv"] {
 .jr-ph figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 7px; background: rgba(8, 9, 7, .8); color: var(--ink-2); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
 .jr-ph:not(.has) { display: none; }
 .jr-photos:where(:not(:has(.jr-ph.has))) { display: none; }
+/* localhost only: show empty photo slots */
 .draft .jr-photos { display: grid; }
 .draft .jr-ph:not(.has) { display: grid; place-items: center; border-style: dashed; border-color: var(--ink-3); background: repeating-linear-gradient(135deg, transparent 0 11px, rgba(237, 233, 224, .05) 11px 12px); }
 .draft .jr-ph:not(.has) figcaption { position: static; background: none; color: var(--ink-3); text-align: center; padding: 0 12px; }

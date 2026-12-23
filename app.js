@@ -682,6 +682,7 @@ async function start() {
 
   const nfcRO = makeReadout('nfcRead', 0, 'NFC1 · check-in', ['Card', 'Status', 'Parent'], ['ID 0412', 'WAITING', '—'], () => {});
 
+  // irrigate only when the soil is dry and no rain is coming
   const farm = { soil: 41.8, rain: 30 };
   const probeRO = makeReadout('probe', 1, 'P1 · field node', ['Soil', 'Rain chance', 'Pump', 'Leaf scan'], ['41.8%', '30%', 'IDLE', 'SCANNING…'], (dd) => {
     farm.soil = Math.max(30, Math.min(60, farm.soil + (Math.random() - 0.62) * 1.4));
@@ -1052,6 +1053,7 @@ function initScope() {
 
   document.querySelector('.sheet')?.classList.add('has-scope');
   const screen = svg.parentElement;
+  // snap to the nearest spike
   const nearest = (clientX) => {
     const r = screen.getBoundingClientRect();
     const x = (clientX - r.left) / r.width * W;
@@ -1078,6 +1080,7 @@ function initScope() {
 }
 
 const DEVICON = 'https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/';
+// [name, devicon path ('' = text badge), capabilities, projects, 'inv' for dark logos]
 const TOOLS = [
   ['ESP32', 'assets/logos/tools/espressif.svg', 'iot', 'agro taska'],
   ['TensorFlow Lite', 'tensorflow/tensorflow-original', 'ml', 'agro'],
@@ -1228,6 +1231,7 @@ function initGlobe() {
     nodes.forEach((n) => n.el.classList.toggle('on', on.includes(n)));
     pBtns.forEach((b) => b.classList.toggle('on', !!s && (s.p ? s.p === b.dataset.p : on.some((n) => n.p.includes(b.dataset.p)))));
     cBtns.forEach((b) => b.classList.toggle('on', !!s && (s.cap ? s.cap === b.dataset.cap : on.some((n) => n.cap.includes(b.dataset.cap)))));
+    // don't turn on single-tool hover, it would slide out from under the cursor
     tgt = on.length && !(s && s.tool) ? faceOf(on.map((n) => n.v)) : null;
     if (REDUCE && tgt) { rotX = tgt.x; rotY = tgt.y; }
     readout(s);
@@ -1380,6 +1384,7 @@ function initGlobe() {
     draw(now);
     if (running) raf = requestAnimationFrame(tick);
   }
+  // reduced motion: draw only when something changes
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
 
   resize(); readout(null);
@@ -1403,6 +1408,7 @@ function initGlobe() {
   }, 0.45);
 }
 
+// pockets are copied once so the tape loops without a seam
 function initReel() {
   const track = document.querySelector('.tape-track');
   if (!track) return;
@@ -1417,6 +1423,9 @@ function initReel() {
   addEventListener('resize', speed);
 }
 
+// Photos: assets/work/<slug>/01.jpg, 02.jpg, ... (stops at the first gap)
+// Card loop (optional): assets/work/<slug>/loop.mp4
+// video: { id: YouTube id, length: '10:24', chapters: [['0:00', 'Login'], ['1:40', 'Dashboard']] }
 const CASE_NOTES = {
   'agroezuran':     { captions: [
     'The sensor node and the app: ESP32 board with an OLED status screen, and the home, irrigation, crop advisor and disease detection screens',
@@ -1573,6 +1582,7 @@ function initCaseFiles() {
   let vid = null, frame = null, playOnOpen = false;
   const toSec = (t) => String(t).split(':').reduce((a, n) => a * 60 + Number(n), 0);
 
+  // load the YouTube player only on play
   const yt = (func, args = []) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   function facade() {
     frame = null;
@@ -1631,6 +1641,7 @@ function initCaseFiles() {
     if (photoCache[slug]) return photoCache[slug];
     photoCache[slug] = new Promise((resolve) => {
       const found = [];
+      // .jpg, .webp or .png; stop at the first missing number
       const EXT = ['jpg', 'webp', 'png'];
       const tryN = (n, e = 0) => {
         if (n > MAX_PHOTOS) return resolve(found);
@@ -1810,6 +1821,7 @@ function initCaseFiles() {
     if (opener) { opener.focus({ preventScroll: true }); opener = null; }
   }
 
+  // the URL hash drives the overlay, so Back closes it and links can be shared
   function sync() {
     const m = location.hash.match(/^#case-([a-z0-9-]+)$/);
     if (m && fill(m[1])) reveal(); else conceal();
@@ -1834,6 +1846,7 @@ function initCaseFiles() {
     else if (e.key === 'ArrowRight') show(idx + 1);
     else if (e.key === 'ArrowLeft') show(idx - 1);
     else if (e.key === 'Tab') {
+      // keep focus inside the dialog
       const f = [...cf.querySelectorAll('button:not([hidden]), a[href], iframe')].filter((el) => el.offsetParent !== null);
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -1876,6 +1889,7 @@ function initLoops() {
   });
 }
 
+// Lam Soon video tour: strip in the overview card, docks as a mini-player while the system cards are on screen
 const TOUR = [
   { key: 'apex', state: 'u1e', t: 13,  end: 73,  name: 'APEX Feedback', short: 'APEX' },
   { key: 'room', state: 'u1d', t: 73,  end: 131, name: 'Room Booking', short: 'Room' },
@@ -2022,6 +2036,7 @@ function initUI() {
 initUI();
 pageBits();
 boot();
+// ?scene=pcb|desk|lab|world, the switcher only shows when ?scene= is set
 const SCENES = { pcb: 'A · PCB', desk: 'B · Desk', lab: 'C · Wired board', world: 'D · World' };
 const sceneName = SCENES[new URLSearchParams(location.search).get('scene')] ? new URLSearchParams(location.search).get('scene') : 'desk';
 if (sceneName === 'pcb') start();

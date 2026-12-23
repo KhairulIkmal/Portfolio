@@ -253,6 +253,7 @@ export async function startWorld({ CALLOUTS, REDUCE }) {
     if (w / h > aspect) { const nw = h * aspect; x += (w - nw) / 2; w = nw; } else { h = w / aspect; }
     e.t.repeat.set(w / W, h / H); e.t.offset.set(x / W, 1 - (y + h) / H);
   }
+  // billboards have different shapes, so each gets its own texture clone
   const clones = {};
   function texFor(key, aspect) {
     const id = key + '@' + aspect.toFixed(2);
